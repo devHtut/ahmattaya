@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import type { CardConfig } from '../../../shared/models/card'
 import { drawQr, invitationMatrix, wrapTicketText } from './qr-code'
 function canvas(width: number, height: number) {
@@ -24,7 +25,7 @@ export async function renderInvitation(id: string, card: CardConfig) {
       Promise.all([
         document.fonts.load(
           '500 48px "Noto Sans Myanmar"',
-          card.title + 'သင့်အတွက် အမှတ်တရ',
+          card.title + t('သင့်အတွက် အမှတ်တရ'),
         ),
         document.fonts.load(
           '600 52px "Noto Sans Myanmar"',
@@ -70,11 +71,15 @@ export async function renderInvitation(id: string, card: CardConfig) {
   ctx.textBaseline = 'middle'
   ctx.fillStyle = '#7c6d57'
   ctx.font = '500 24px "Noto Sans Myanmar", sans-serif'
-  ctx.fillText('အမှတ်တရ · AhMatTaYa', 540, 178)
+  ctx.fillText(t('အမှတ်တရ · AhMatTaYa'), 540, 178)
   ctx.fillStyle = '#332a1d'
   ctx.font = '600 36px "Noto Sans Myanmar", sans-serif'
   const receiver = wrapTicketText(
-    card.receiverName ? `${card.receiverName} အတွက်` : 'သင့်အတွက် အမှတ်တရလေး',
+    card.receiverName
+      ? t('{0} အတွက်', [card.receiverName])
+      : card.occasion === 'wedding-invitation'
+        ? ''
+        : t('သင့်အတွက် အမှတ်တရလေး'),
     (text) => ctx.measureText(text).width,
     820,
     2,
@@ -94,13 +99,13 @@ export async function renderInvitation(id: string, card: CardConfig) {
   drawQr(ctx, matrix, Math.round((1080 - qrWidth) / 2), 600, 630)
   ctx.fillStyle = '#332a1d'
   ctx.font = '500 27px "Noto Sans Myanmar", sans-serif'
-  ctx.fillText('QR ကို Scan လုပ်ပြီး ကတ်လေး ဖွင့်ကြည့်ပါ', 540, 1280)
+  ctx.fillText(t('QR ကို Scan လုပ်ပြီး ကတ်လေး ဖွင့်ကြည့်ပါ'), 540, 1280)
   ctx.fillStyle = '#7c6d57'
   ctx.font = '400 24px "Noto Sans Myanmar", sans-serif'
   const sender = wrapTicketText(
     card.senderName
-      ? `ချစ်ခြင်းများစွာဖြင့် · ${card.senderName}`
-      : 'ချစ်ခြင်းတွေနဲ့ ဖန်တီးထားတဲ့ အမှတ်တရလေး',
+      ? t('ချစ်ခြင်းများစွာဖြင့် · {0}', [card.senderName])
+      : t('ချစ်ခြင်းတွေနဲ့ ဖန်တီးထားတဲ့ အမှတ်တရလေး'),
     (text) => ctx.measureText(text).width,
     820,
     1,

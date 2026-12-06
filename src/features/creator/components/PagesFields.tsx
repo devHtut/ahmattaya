@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { useEffect, useRef, useState } from 'react'
 import { BackgroundFields } from './BackgroundFields'
 import { StyleFields } from './StyleFields'
@@ -28,7 +29,7 @@ export function PagesFields({
   selectedPhotoId,
   onSelectPhoto,
   selectedElementId = null,
-  onSelectElement = () => { },
+  onSelectElement = () => {},
 }: {
   card: CardConfig
   onChange: (card: CardConfig) => void
@@ -66,12 +67,14 @@ export function PagesFields({
     const targetPageId = pageId
     const available = MAX_PHOTOS - latest.current.photos.length
     if (files.length > available) {
-      setFeedback(`ဒီ card မှာ ပုံ ${available} ပုံပဲ ထပ်ထည့်နိုင်ပါသေးတယ်။`)
+      setFeedback(
+        t('ဒီ card မှာ ပုံ {0} ပုံပဲ ထပ်ထည့်နိုင်ပါသေးတယ်။', [available]),
+      )
       return
     }
     uploading.current = true
     setBusy(true)
-    setFeedback('ပုံတွေကို ချုံ့နေပါတယ်။ ဒီအဆင့်မှာ ခဏစောင့်ပေးပါ။')
+    setFeedback(t('ပုံတွေကို ချုံ့နေပါတယ်။ ဒီအဆင့်မှာ ခဏစောင့်ပေးပါ။'))
     const added: CardPhoto[] = []
     const failures: string[] = []
     try {
@@ -92,7 +95,9 @@ export function PagesFields({
             ),
           })
         } catch (error) {
-          failures.push(error instanceof Error ? error.message : 'ပုံထည့်မရပါ။')
+          failures.push(
+            error instanceof Error ? error.message : t('ပုံထည့်မရပါ။'),
+          )
         }
       }
       if (!mounted.current) return
@@ -101,7 +106,7 @@ export function PagesFields({
         targetPageId !== 'cover' &&
         !current.pages.some((item) => item.id === targetPageId)
       ) {
-        setFeedback('ပုံထည့်မယ့် စာမျက်နှာ မရှိတော့ပါ။')
+        setFeedback(t('ပုံထည့်မယ့် စာမျက်နှာ မရှိတော့ပါ။'))
         return
       }
       const accepted = added.slice(0, MAX_PHOTOS - current.photos.length)
@@ -111,7 +116,9 @@ export function PagesFields({
       }
       setFeedback(
         [
-          accepted.length ? `ပုံ ${accepted.length} ပုံ ထည့်ပြီးပါပြီ။` : '',
+          accepted.length
+            ? t('ပုံ {0} ပုံ ထည့်ပြီးပါပြီ။', [accepted.length])
+            : '',
           ...failures,
         ]
           .filter(Boolean)
@@ -140,13 +147,13 @@ export function PagesFields({
         <div className="active-page-info">
           <strong>
             {isCover
-              ? 'ကတ်အဖုံး (Cover)'
-              : page?.title || `စာမျက်နှာ (${pageIndex + 1})`}
+              ? t('ကတ်အဖုံး (Cover)')
+              : page?.title || t('စာမျက်နှာ ({0})', [pageIndex + 1])}
           </strong>
           <span className="active-page-sub">
             {isCover
-              ? ' — ခေါင်းစဉ်၊ ရင်ထဲကစကား၊ အရောင်နှင့် အလှဆင်ခြင်း'
-              : ' — စာမျက်နှာ စာသား၊ စာရွက်ပုံစံနှင့် ဓာတ်ပုံများ'}
+              ? t(' — ခေါင်းစဉ်၊ ရင်ထဲကစကား၊ အရောင်နှင့် အလှဆင်ခြင်း')
+              : t(' — စာမျက်နှာ စာသား၊ စာရွက်ပုံစံနှင့် ဓာတ်ပုံများ')}
           </span>
         </div>
         {!isCover && (
@@ -155,16 +162,18 @@ export function PagesFields({
               type="button"
               disabled={busy}
               className="active-page-delete-btn"
-              title="ဒီစာမျက်နှာကို ဖျက်မယ်"
+              title={t('ဒီစာမျက်နှာကို ဖျက်မယ်')}
               onClick={() => setDeleteConfirmOpen(true)}
             >
               <Trash2 size={13} />
-              <span>ဖျက်မယ်</span>
+              <span>{t('ဖျက်မယ်')}</span>
             </button>
             <ConfirmDialog
               isOpen={deleteConfirmOpen}
-              title="စာမျက်နှာကို ဖျက်မလား?"
-              description="ဒီစာမျက်နှာနဲ့ သူ့ထဲက ဓာတ်ပုံအားလုံးကို ဖျက်ပစ်ပါမည်။ ပြန်လည်ရယူနိုင်မည် မဟုတ်ပါ။"
+              title={t('စာမျက်နှာကို ဖျက်မလား?')}
+              description={t(
+                'ဒီစာမျက်နှာနဲ့ သူ့ထဲက ဓာတ်ပုံအားလုံးကို ဖျက်ပစ်ပါမည်။ ပြန်လည်ရယူနိုင်မည် မဟုတ်ပါ။',
+              )}
               confirmText="Delete"
               cancelText="Cancel"
               variant="danger"
@@ -184,7 +193,7 @@ export function PagesFields({
         <div className="cover-content-container">
           <div className="fields cover-fields">
             <label>
-              အထိမ်းအမှတ်
+              {t('အထိမ်းအမှတ်')}
               <select
                 value={card.occasion}
                 onChange={(e) =>
@@ -209,9 +218,14 @@ export function PagesFields({
           <div className="cover-style-container" style={{ marginTop: '14px' }}>
             <h4
               className="section-subheading"
-              style={{ fontSize: '13px', fontWeight: 600, margin: '0 0 10px', color: 'var(--ink)' }}
+              style={{
+                fontSize: '13px',
+                fontWeight: 600,
+                margin: '0 0 10px',
+                color: 'var(--ink)',
+              }}
             >
-              ကတ်အဖုံး ပုံစံနှင့် Theme အရောင်
+              {t('ကတ်အဖုံး ပုံစံနှင့် Theme အရောင်')}
             </h4>
             <StyleFields card={card} onChange={onChange} />
           </div>
@@ -222,56 +236,61 @@ export function PagesFields({
         <div className="inside-page-container">
           <div className="fields page-fields">
             <label>
-              စာရွက်ပုံစံ
+              {t('စာရွက်ပုံစံ')}
               <select
                 value={page.paper}
                 onChange={(e) =>
                   updatePage({ paper: e.target.value as typeof page.paper })
                 }
               >
-                <option value="blank">Blank — စာရွက်အလွတ်</option>
-                <option value="lined">မျဉ်းကြောင်းပါ စာရွက်</option>
+                <option value="blank">{t('Blank — စာရွက်အလွတ်')}</option>
+                <option value="lined">{t('မျဉ်းကြောင်းပါ စာရွက်')}</option>
               </select>
             </label>
             <label>
-              စာမျက်နှာ ခေါင်းစဉ်
+              {t('စာမျက်နှာ ခေါင်းစဉ်')}
               <input
                 maxLength={160}
-                placeholder="ဥပမာ - အမှတ်တရ ဓာတ်ပုံများ"
+                placeholder={t('ဥပမာ - အမှတ်တရ ဓာတ်ပုံများ')}
                 value={page.title}
                 onChange={(e) => updatePage({ title: e.target.value })}
               />
             </label>
             <label>
-              စာမျက်နှာ စာသား
+              {t('စာမျက်နှာ စာသား')}
               <textarea
                 rows={4}
                 maxLength={2000}
-                placeholder="ဒီစာမျက်နှာအတွက် ဆုတောင်းစကား သို့မဟုတ် ရင်ဖွင့်စကား..."
+                placeholder={t(
+                  'ဒီစာမျက်နှာအတွက် ဆုတောင်းစကား သို့မဟုတ် ရင်ဖွင့်စကား...',
+                )}
                 value={page.message}
                 onChange={(e) => updatePage({ message: e.target.value })}
               />
             </label>
             <p className="field-hint">
-              💡 စာမထည့်လိုပါက အလွတ်ထားနိုင်ပါသည် (ဓာတ်ပုံသီးသန့် စာမျက်နှာအဖြစ် ပြုလုပ်နိုင်သည်)
+              {t(
+                '💡 စာမထည့်လိုပါက အလွတ်ထားနိုင်ပါသည် (ဓာတ်ပုံသီးသန့် စာမျက်နှာအဖြစ် ပြုလုပ်နိုင်သည်)',
+              )}
             </p>
           </div>
 
           <div className="page-colors-section" style={{ marginTop: '14px' }}>
             <ColorPaletteFields
               colors={page.colors ?? card.appearance.colors}
-              onChangeColors={(newColors) =>
-                updatePage({ colors: newColors })
-              }
+              onChangeColors={(newColors) => updatePage({ colors: newColors })}
               isCustomized={Boolean(page.colors)}
               onResetToDefault={() => updatePage({ colors: undefined })}
-              legend="စာမျက်နှာ အရောင်တွဲများ"
-              resetButtonText="Cover အရောင်အတိုင်းထားမယ်"
+              legend={t('စာမျက်နှာ အရောင်တွဲများ')}
+              resetButtonText={t('Cover အရောင်အတိုင်းထားမယ်')}
               showCustomPickers={true}
             />
           </div>
 
-          <div className="page-typography-section" style={{ marginTop: '14px' }}>
+          <div
+            className="page-typography-section"
+            style={{ marginTop: '14px' }}
+          >
             <TextStyleFields
               heading={{
                 ...card.appearance.heading,
@@ -298,9 +317,9 @@ export function PagesFields({
                   body: undefined,
                 })
               }
-              legend="စာလုံးပုံစံ ပြင်မယ်"
-              headingLabel="ခေါင်းစဉ်"
-              bodyLabel="စာသား"
+              legend={t('စာလုံးပုံစံ ပြင်မယ်')}
+              headingLabel={t('ခေါင်းစဉ်')}
+              bodyLabel={t('စာသား')}
             />
           </div>
         </div>
@@ -315,7 +334,10 @@ export function PagesFields({
             onClick={() => setMediaTab('photos')}
           >
             <ImagePlus size={14} />
-            <span>ကတ်ဓာတ်ပုံများ ({photos.length}/{MAX_PHOTOS})</span>
+            <span>
+              {t('ကတ်ဓာတ်ပုံများ (')}
+              {photos.length}/{MAX_PHOTOS})
+            </span>
           </button>
           <button
             type="button"
@@ -323,7 +345,9 @@ export function PagesFields({
             onClick={() => setMediaTab('background')}
           >
             <ImageIcon size={14} />
-            <span>နောက်ခံပုံ {hasBackground ? '✓' : ''}</span>
+            <span>
+              {t('နောက်ခံပုံ')} {hasBackground ? '✓' : ''}
+            </span>
           </button>
         </div>
 
@@ -369,12 +393,16 @@ export function PagesFields({
 
               {feedback && (
                 <p className="upload-feedback" role="status" aria-live="polite">
-                  {feedback}
+                  {t(feedback ?? '')}
                 </p>
               )}
 
               {photos.length > 0 && (
-                <div className="photo-layer-list" role="group" aria-label="ပုံ အလွှာများ">
+                <div
+                  className="photo-layer-list"
+                  role="group"
+                  aria-label={t('ပုံ အလွှာများ')}
+                >
                   {photos.map((photo, index) => (
                     <button
                       key={photo.id}
@@ -384,7 +412,8 @@ export function PagesFields({
                     >
                       <img src={photo.src} alt="" />
                       <span>
-                        ပုံ {index + 1}
+                        {t('ပုံ')}
+                        {index + 1}
                         {photo.caption ? ` · ${photo.caption}` : ''}
                       </span>
                     </button>

@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale.ts'
 import { z } from 'zod'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { cardSchema } from '../models/card.ts'
@@ -184,10 +185,16 @@ export function publishingMessage(error: unknown) {
   const code =
     error && typeof error === 'object' && 'code' in error ? error.code : ''
   if (code === 'PGRST202' || code === '42883')
-    return 'Publish အတွက် database ပြင်ဆင်ဖို့ လိုပါသေးတယ်။'
+    return t('Publish အတွက် database ပြင်ဆင်ဖို့ လိုပါသေးတယ်။')
   if (code === 'P0001')
-    return 'တခြားနေရာမှာ ကတ်ကို ပြောင်းထားပါတယ်။ Cloud မိတ္တူကို ပြန်စစ်ပြီး ကြိုးစားပါ။'
+    return t(
+      'တခြားနေရာမှာ ကတ်ကို ပြောင်းထားပါတယ်။ Cloud မိတ္တူကို ပြန်စစ်ပြီး ကြိုးစားပါ။',
+    )
   if (code === 'publication-media')
-    return 'Receiver အတွက် ပုံ/သီချင်း တင်ခြင်း မပြီးသေးပါ။ Internet ကို စစ်ပြီး Publish ပြန်လုပ်ပါ။'
-  return 'Publish မအောင်မြင်ပါ။ Draft ရှိနေဆဲပါ။ Cloud ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်ကြိုးစားပါ။'
+    return t(
+      'Receiver အတွက် ပုံ/သီချင်း တင်ခြင်း မပြီးသေးပါ။ Internet ကို စစ်ပြီး Publish ပြန်လုပ်ပါ။',
+    )
+  return t(
+    'Publish မအောင်မြင်ပါ။ Draft ရှိနေဆဲပါ။ Cloud ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်ကြိုးစားပါ။',
+  )
 }

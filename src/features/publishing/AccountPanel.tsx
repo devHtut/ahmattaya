@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n/locale.ts'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { getCloudClient } from '../../shared/cloud/client'
@@ -61,7 +62,9 @@ export function AccountPanel({
           setCooldown(60)
           setCode('')
           setFeedback(
-            'Email ထဲက code ကို ဒီနေရာမှာ ဖြည့်ပေးပါ။ Inbox နဲ့ Spam ကို စစ်ကြည့်ပါ။',
+            t(
+              'Email ထဲက code ကို ဒီနေရာမှာ ဖြည့်ပေးပါ။ Inbox နဲ့ Spam ကို စစ်ကြည့်ပါ။',
+            ),
           )
         }
       } else if (action === 'verify' && attempt) {
@@ -70,7 +73,9 @@ export function AccountPanel({
           setCode('')
           setAttempt(null)
           setFeedback(
-            '✓ Account ချိတ်ပြီးပါပြီ။ Cloud ကတ်တွေကို တခြားစက်ကနေ ပြန်ဝင်ပြီး ဆက်ပြင်နိုင်ပါပြီ။',
+            t(
+              '✓ Account ချိတ်ပြီးပါပြီ။ Cloud ကတ်တွေကို တခြားစက်ကနေ ပြန်ဝင်ပြီး ဆက်ပြင်နိုင်ပါပြီ။',
+            ),
           )
         }
       } else if (action === 'out') {
@@ -80,7 +85,7 @@ export function AccountPanel({
           setAttempt(null)
           setEmail('')
           setCode('')
-          setFeedback('ဒီစက်မှာ Account ထွက်ပြီးပါပြီ။')
+          setFeedback(t('ဒီစက်မှာ Account ထွက်ပြီးပါပြီ။'))
         }
       }
     } catch (err) {
@@ -95,14 +100,17 @@ export function AccountPanel({
   return (
     <section className="account-panel" aria-labelledby={headingId}>
       <h3 id={headingId}>
-        {permanent ? 'ကိုယ့် Account' : 'အကောင့်ဝင်ရန် / အသစ်ဖွင့်ရန် (Sign In / Sign Up)'}
+        {permanent
+          ? t('ကိုယ့် Account')
+          : t('အကောင့်ဝင်ရန် / အသစ်ဖွင့်ရန် (Sign In / Sign Up)')}
       </h3>
       {permanent ? (
         <>
           <p className="account-email">✉ {user?.email}</p>
           <p className="field-hint">
-            ဒီ email ဖြင့် အခြား ဖုန်း/ကွန်ပျူတာများမှလည်း Cloud ကတ်များကို
-            ပြန်လည်ဖွင့်ပြီး ဆက်လက်ပြင်ဆင်နိုင်ပါသည်။
+            {t(
+              'ဒီ email ဖြင့် အခြား ဖုန်း/ကွန်ပျူတာများမှလည်း Cloud ကတ်များကို ပြန်လည်ဖွင့်ပြီး ဆက်လက်ပြင်ဆင်နိုင်ပါသည်။',
+            )}
           </p>
           {!signOutReady ? (
             <button
@@ -110,27 +118,28 @@ export function AccountPanel({
               disabled={disabled || busy}
               onClick={() => setSignOutReady(true)}
             >
-              Account ထွက်မယ် (Sign Out)
+              {t('Account ထွက်မယ် (Sign Out)')}
             </button>
           ) : (
             <div className="account-signout">
               <p>
-                အကောင့်ထွက်လိုက်ပါက Cloud ပေါ်က ကတ်များ မပျောက်သွားပါ။
-                နောက်တစ်ကြိမ် email ဖြင့် ပြန်လည်ဝင်ရောက်နိုင်ပါသည်။
+                {t(
+                  'အကောင့်ထွက်လိုက်ပါက Cloud ပေါ်က ကတ်များ မပျောက်သွားပါ။ နောက်တစ်ကြိမ် email ဖြင့် ပြန်လည်ဝင်ရောက်နိုင်ပါသည်။',
+                )}
               </p>
               <button
                 className="button secondary"
                 disabled={disabled || busy}
                 onClick={() => void act('out')}
               >
-                ဒီစက်မှာ Account ထွက်မယ်
+                {t('ဒီစက်မှာ Account ထွက်မယ်')}
               </button>
               <button
                 className="button ghost"
                 disabled={busy}
                 onClick={() => setSignOutReady(false)}
               >
-                မထွက်တော့ပါ
+                {t('မထွက်တော့ပါ')}
               </button>
             </div>
           )}
@@ -139,8 +148,12 @@ export function AccountPanel({
         <>
           <p className="field-hint">
             {attempt
-              ? 'သင့် Email ထဲသို့ ပို့ထားသော 6-digit code ကို ဖြည့်သွင်းပေးပါ။'
-              : 'သင့် Email ထဲသို့ ပို့ပေးမည့် code ဖြင့် အလွယ်တကူ ဝင်ရောက်နိုင်ပါသည် (အကောင့်မရှိသေးပါက အလိုအလျောက် ဖွင့်ပေးပါမည်၊ Password မလိုပါ)။'}
+              ? t(
+                  'သင့် Email ထဲသို့ ပို့ထားသော 6-digit code ကို ဖြည့်သွင်းပေးပါ။',
+                )
+              : t(
+                  'သင့် Email ထဲသို့ ပို့ပေးမည့် code ဖြင့် အလွယ်တကူ ဝင်ရောက်နိုင်ပါသည် (အကောင့်မရှိသေးပါက အလိုအလျောက် ဖွင့်ပေးပါမည်၊ Password မလိုပါ)။',
+                )}
           </p>
           <form
             onSubmit={(event) => {
@@ -149,7 +162,7 @@ export function AccountPanel({
             }}
           >
             <label>
-              Email လိပ်စာ
+              {t('Email လိပ်စာ')}
               <input
                 type="email"
                 placeholder="name@example.com"
@@ -163,7 +176,7 @@ export function AccountPanel({
             </label>
             {attempt && (
               <label>
-                Email ထဲက 6-digit code
+                {t('Email ထဲက 6-digit code')}
                 <input
                   type="text"
                   placeholder="123456"
@@ -185,12 +198,12 @@ export function AccountPanel({
               disabled={disabled || busy || (!attempt && cooldown > 0)}
             >
               {busy
-                ? 'လုပ်ဆောင်နေပါတယ်…'
+                ? t('လုပ်ဆောင်နေပါတယ်…')
                 : attempt
-                  ? 'အတည်ပြုပြီး အကောင့်ဝင်မယ်'
+                  ? t('အတည်ပြုပြီး အကောင့်ဝင်မယ်')
                   : cooldown > 0
-                    ? `${cooldown} စက္ကန့် စောင့်ပေးပါ`
-                    : 'Email code ပို့မယ်'}
+                    ? t('{0} စက္ကန့် စောင့်ပေးပါ', [cooldown])
+                    : t('Email code ပို့မယ်')}
             </button>
             {attempt && (
               <div className="publish-actions">
@@ -201,8 +214,8 @@ export function AccountPanel({
                   onClick={() => void act('send')}
                 >
                   {cooldown > 0
-                    ? `ထပ်ပို့ရန် ${cooldown} စက္ကန့်`
-                    : 'Code ပြန်ပို့မယ်'}
+                    ? t('ထပ်ပို့ရန် {0} စက္ကန့်', [cooldown])
+                    : t('Code ပြန်ပို့မယ်')}
                 </button>
                 <button
                   className="button ghost"
@@ -216,7 +229,7 @@ export function AccountPanel({
                     setFeedback('')
                   }}
                 >
-                  Email ပြန်ပြင်မယ်
+                  {t('Email ပြန်ပြင်မယ်')}
                 </button>
               </div>
             )}
@@ -225,12 +238,12 @@ export function AccountPanel({
       )}
       {feedback && (
         <p className="cloud-success" role="status">
-          {feedback}
+          {t(feedback ?? '')}
         </p>
       )}
       {error && (
         <p className="music-error" role="alert">
-          {error}
+          {t(error ?? '')}
         </p>
       )}
     </section>

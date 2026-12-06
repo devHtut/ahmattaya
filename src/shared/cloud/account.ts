@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale.ts'
 import { z } from 'zod'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 export class AccountError extends Error {
@@ -204,48 +205,61 @@ export function accountMessage(error: unknown) {
     error && typeof error === 'object' && 'message' in error
       ? String(error.message).toLowerCase()
       : ''
-  if (code === 'invalid-email') return 'Email လိပ်စာကို မှန်အောင် ဖြည့်ပေးပါ။'
+  if (code === 'invalid-email')
+    return t('Email လိပ်စာကို မှန်အောင် ဖြည့်ပေးပါ။')
   if (code === 'invalid-password')
-    return 'စကားဝှက် (Password) သည် အနည်းဆုံး ၆ လုံး ရှိရပါမည်။'
-  if (code === 'invalid-code') return 'Email ထဲက ဂဏန်း ၆ လုံး code ကို ဖြည့်ပေးပါ။'
+    return t('စကားဝှက် (Password) သည် အနည်းဆုံး ၆ လုံး ရှိရပါမည်။')
+  if (code === 'invalid-code')
+    return t('Email ထဲက ဂဏန်း ၆ လုံး code ကို ဖြည့်ပေးပါ။')
   if (
     code === 'invalid_credentials' ||
     message.includes('invalid login credentials') ||
     message.includes('invalid credentials')
   )
-    return 'Email သို့မဟုတ် Password မမှန်ကန်ပါ။ ပြန်စစ်ဆေးပေးပါ။'
-  if (
-    code === 'email_not_confirmed' ||
-    message.includes('email not confirmed')
-  )
-    return 'Email ကို အတည်မပြုရသေးပါ။ သင့် email သို့ ပို့ထားသော OTP code ဖြင့် အတည်ပြုပေးပါ။'
+    return t('Email သို့မဟုတ် Password မမှန်ကန်ပါ။ ပြန်စစ်ဆေးပေးပါ။')
+  if (code === 'email_not_confirmed' || message.includes('email not confirmed'))
+    return t(
+      'Email ကို အတည်မပြုရသေးပါ။ သင့် email သို့ ပို့ထားသော OTP code ဖြင့် အတည်ပြုပေးပါ။',
+    )
   if (code === 'weak_password')
-    return 'Password အားနည်းနေပါသည်။ ပိုမိုခိုင်မာသော Password ရွေးချယ်ပေးပါ။'
+    return t(
+      'Password အားနည်းနေပါသည်။ ပိုမိုခိုင်မာသော Password ရွေးချယ်ပေးပါ။',
+    )
   if (code === 'otp_expired' || code === 'otp_disabled')
-    return 'Code မမှန်တာ သို့မဟုတ် သက်တမ်းကုန်တာ ဖြစ်နိုင်ပါတယ်။ Code အသစ်တောင်းပြီး ပြန်ကြိုးစားပါ။'
+    return t(
+      'Code မမှန်တာ သို့မဟုတ် သက်တမ်းကုန်တာ ဖြစ်နိုင်ပါတယ်။ Code အသစ်တောင်းပြီး ပြန်ကြိုးစားပါ။',
+    )
   if (
     code === 'email_exists' ||
     code === 'user_already_exists' ||
     code === 'identity_already_exists'
   )
-    return 'ဒီ email မှာ Account ရှိပြီးသားပါ။ Sign In ဝင်ရောက်နိုင်ပါသည်။'
+    return t('ဒီ email မှာ Account ရှိပြီးသားပါ။ Sign In ဝင်ရောက်နိုင်ပါသည်။')
   if (code === 'email_address_not_authorized')
-    return 'Email ပို့ဖို့ server မှာ SMTP ပြင်ဆင်ရန် လိုနေပါတယ်။'
+    return t('Email ပို့ဖို့ server မှာ SMTP ပြင်ဆင်ရန် လိုနေပါတယ်။')
   if (
     code === 'email_provider_disabled' ||
     code === 'manual_linking_disabled' ||
     code === 'signup_disabled'
   )
-    return 'Email account ချိတ်ဖို့ server Authentication settings ကို ပြင်ဆင်ရန် လိုနေပါတယ်။'
+    return t(
+      'Email account ချိတ်ဖို့ server Authentication settings ကို ပြင်ဆင်ရန် လိုနေပါတယ်။',
+    )
   if (
     code === 'over_email_send_rate_limit' ||
     code === 'over_request_rate_limit' ||
     code === 'email_send_rate_limit'
   )
-    return 'Code ပို့ခြင်း များနေပါတယ်။ ခဏစောင့်ပြီး ပြန်ကြိုးစားပေးပါ။'
+    return t('Code ပို့ခြင်း များနေပါတယ်။ ခဏစောင့်ပြီး ပြန်ကြိုးစားပေးပါ။')
   if (code === 'identity-changed' || code === 'already-signed-in')
-    return 'အခြား tab မှာ Account ပြောင်းထားနိုင်ပါတယ်။ ဒီနေရာကို ပိတ်ပြီး ပြန်ဖွင့်ပေးပါ။'
+    return t(
+      'အခြား tab မှာ Account ပြောင်းထားနိုင်ပါတယ်။ ဒီနေရာကို ပိတ်ပြီး ပြန်ဖွင့်ပေးပါ။',
+    )
   if (code === 'not-confirmed')
-    return 'Email အတည်ပြုမှု မပြီးသေးပါ။ Code အသစ်တောင်းပြီး ပြန်ကြိုးစားပေးပါ။'
-  return 'Account ချိတ်ဆက်မှု မအောင်မြင်ပါ။ Internet ကို စစ်ပြီး ပြန်ကြိုးစားပေးပါ။'
+    return t(
+      'Email အတည်ပြုမှု မပြီးသေးပါ။ Code အသစ်တောင်းပြီး ပြန်ကြိုးစားပေးပါ။',
+    )
+  return t(
+    'Account ချိတ်ဆက်မှု မအောင်မြင်ပါ။ Internet ကို စစ်ပြီး ပြန်ကြိုးစားပေးပါ။',
+  )
 }

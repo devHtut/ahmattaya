@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n/locale.ts'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Eye, Plus, X } from 'lucide-react'
@@ -43,13 +44,13 @@ function TemplatePreview({
     >
       <div className="template-dialog-heading">
         <div>
-          <span className="eyebrow">နမူနာ ကြည့်ရန်</span>
+          <span className="eyebrow">{t('နမူနာ ကြည့်ရန်')}</span>
           <h2 id="template-preview-title">{template.name}</h2>
         </div>
         <button
           autoFocus
           className="icon-button"
-          aria-label="နမူနာ ပိတ်မယ်"
+          aria-label={t('နမူနာ ပိတ်မယ်')}
           onClick={() => dialog.current?.close()}
         >
           <X size={18} />
@@ -74,42 +75,54 @@ function TemplatePreview({
         <div className="template-preview-info">
           <p>{template.description}</p>
           <label>
-            ကြည့်မယ့် အပိုင်း
+            {t('ကြည့်မယ့် အပိုင်း')}
             <select value={view} onChange={(e) => setView(e.target.value)}>
-              <option value="opening">အဖွင့်ဖိတ်စာ</option>
-              <option value="cover">အဖုံးကတ်</option>
+              <option value="opening">{t('အဖွင့်ဖိတ်စာ')}</option>
+              <option value="cover">{t('အဖုံးကတ်')}</option>
               {card.pages.map((page, index) => (
                 <option key={page.id} value={page.id}>
-                  စာမျက်နှာ {index + 2} · {page.title}
+                  {t('စာမျက်နှာ')}
+                  {index + 2} · {page.title}
                 </option>
               ))}
-              {card.cake.enabled && <option value="cake">Cake နမူနာ</option>}
+              {card.cake.enabled && (
+                <option value="cake">{t('Cake နမူနာ')}</option>
+              )}
             </select>
           </label>
           <ul className="template-includes">
-            <li>အဖွင့်ဖိတ်စာနဲ့ ကတ် ပါဝင်ပါတယ်</li>
-            <li>စုစုပေါင်း စာမျက်နှာ {card.pages.length + 1} မျက်နှာ</li>
+            <li>{t('အဖွင့်ဖိတ်စာနဲ့ ကတ် ပါဝင်ပါတယ်')}</li>
+            <li>
+              {t('နေရာရွှေ့၊ အရွယ်ပြောင်းနိုင်တဲ့ Stickers')}
+              {card.elements.length} {t('ခု')}
+            </li>
+            <li>
+              {t('စုစုပေါင်း စာမျက်နှာ')} {card.pages.length + 1} {t('မျက်နှာ')}
+            </li>
             {card.cake.enabled && (
               <li>
-                {card.cake.flavor} Cake {card.cake.tiers} ထပ်
+                {card.cake.flavor} Cake {card.cake.tiers} {t('ထပ်')}
               </li>
             )}
             <li>
               {track
-                ? `သံစဉ် · ${track.title}`
-                : 'သီချင်း မပါပါ — နောက်မှ ထည့်နိုင်ပါတယ်'}
+                ? t('သံစဉ် · {0}', [track.title])
+                : t('သီချင်း မပါပါ — နောက်မှ ထည့်နိုင်ပါတယ်')}
             </li>
           </ul>
           <p className="field-hint">
-            စာသား၊ အရောင်၊ ပုံနဲ့ သီချင်းအားလုံးကို ဆက်ပြင်နိုင်ပါတယ်။
-            ဒီနမူနာမှာ သီချင်း မဖွင့်ပါ။
+            {t(
+              'စာသား၊ အရောင်၊ ပုံနဲ့ သီချင်းအားလုံးကို ဆက်ပြင်နိုင်ပါတယ်။ ဒီနမူနာမှာ သီချင်း မဖွင့်ပါ။',
+            )}
           </p>
           <button className="button primary" onClick={onUse}>
-            ဒီပုံစံနဲ့ စမယ် <ArrowRight size={16} />
+            {t('ဒီပုံစံနဲ့ စမယ်')}
+            <ArrowRight size={16} />
           </button>
           <p className="field-hint">
-            Project အသစ်အဖြစ် သိမ်းပေးပါမယ်။ ရှိပြီးသား Project တွေ
-            ဆက်ရှိနေပါမယ်။
+            {t(
+              'Project အသစ်အဖြစ် သိမ်းပေးပါမယ်။ ရှိပြီးသား Project တွေ ဆက်ရှိနေပါမယ်။',
+            )}
           </p>
         </div>
       </div>
@@ -141,7 +154,9 @@ export function TemplatesPage({
         <div>
           <h1>Templates</h1>
           <p className="muted">
-            အသင့်ပြင်ထားသော ပုံစံကို ရွေးချယ်ပြီး စိတ်ကြိုက် ပြင်ဆင်ဖန်တီးပါ။
+            {t(
+              'အသင့်ပြင်ထားသော ပုံစံကို ရွေးချယ်ပြီး စိတ်ကြိုက် ပြင်ဆင်ဖန်တီးပါ။',
+            )}
           </p>
         </div>
         <button
@@ -151,7 +166,7 @@ export function TemplatesPage({
             navigate('/create')
           }}
         >
-          <Plus size={17} /> ဗလာကတ်
+          <Plus size={17} /> {t('ဗလာကတ်')}
         </button>
       </div>
       {['error', 'blocked'].includes(w.saveStatus) && (
@@ -161,7 +176,7 @@ export function TemplatesPage({
         <div
           className="album-filter"
           role="group"
-          aria-label="အထိမ်းအမှတ်အလိုက် စစ်ထုတ်ရန်"
+          aria-label={t('အထိမ်းအမှတ်အလိုက် စစ်ထုတ်ရန်')}
         >
           <button aria-pressed={filter === 'all'} onClick={() => setParams({})}>
             All
@@ -198,9 +213,16 @@ export function TemplatesPage({
                 <h2>{template.name}</h2>
                 <p>{template.description}</p>
                 <div className="album-badges">
-                  <span>စာမျက်နှာ {card.pages.length + 1} ခုပါသည်</span>
-                  {card.cake.enabled && <span>🎂 ကိတ်မုန့်</span>}
-                  {card.music.trackId !== 'none' && <span>🎵 သံစဉ်</span>}
+                  <span>
+                    {t('စာမျက်နှာ')} {card.pages.length + 1} {t('ခုပါသည်')}
+                  </span>
+                  <span>
+                    ✨ Stickers {card.elements.length} {t('ခု')}
+                  </span>
+                  {card.cake.enabled && <span>{t('🎂 ကိတ်မုန့်')}</span>}
+                  {card.music.trackId !== 'none' && (
+                    <span>{t('🎵 သံစဉ်')}</span>
+                  )}
                 </div>
                 <div className="album-actions">
                   <button
@@ -208,14 +230,15 @@ export function TemplatesPage({
                     aria-label={`Preview ${template.name}`}
                     onClick={() => setSelected(template.id)}
                   >
-                    <Eye size={15} /> ကြည့်မယ်
+                    <Eye size={15} /> {t('ကြည့်မယ်')}
                   </button>
                   <button
                     className="button primary"
                     aria-label={`Use ${template.name}`}
                     onClick={() => startTemplate(template.id)}
                   >
-                    ဒီပုံစံနဲ့ စမယ် <ArrowRight size={15} />
+                    {t('ဒီပုံစံနဲ့ စမယ်')}
+                    <ArrowRight size={15} />
                   </button>
                 </div>
               </div>

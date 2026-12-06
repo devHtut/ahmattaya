@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n/locale.ts'
 import type { CloudDraft } from '../../shared/cloud/drafts.ts'
 import { z } from 'zod'
 import {
@@ -82,7 +83,7 @@ export function loadProjects(
   if (legacy.status !== 'restored') return legacy
   const project: Project = {
     id: crypto.randomUUID(),
-    name: 'ကျွန်တော့် အမှတ်တရ',
+    name: t('ကျွန်တော့် အမှတ်တရ'),
     updatedAt: legacy.savedAt,
     deleted: false,
     card: legacy.card,

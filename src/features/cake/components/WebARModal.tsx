@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { useEffect, useState } from 'react'
 import {
   Download,
@@ -21,7 +22,7 @@ import {
 export function WebARModal({
   recipe,
   onClose,
-  cakeTitle = 'အမှတ်တရ ကိတ်မုန့်',
+  cakeTitle = t('အမှတ်တရ ကိတ်မုန့်'),
 }: {
   recipe: CakeRecipe
   onClose: () => void
@@ -43,13 +44,13 @@ export function WebARModal({
 
   async function handleLaunchIOS() {
     setExporting('ios')
-    setStatusMessage('iPhone အတွက် 3D AR မော်ဒယ် ပြင်ဆင်နေပါသည်...')
+    setStatusMessage(t('iPhone အတွက် 3D AR မော်ဒယ် ပြင်ဆင်နေပါသည်...'))
     try {
       const blob = await exportCakeToUSDZ(recipe)
       triggerIOSQuickLook(blob, `${cakeTitle}.usdz`)
-      setStatusMessage('AR Quick Look ဖွင့်လှစ်နေပါသည် ✨')
+      setStatusMessage(t('AR Quick Look ဖွင့်လှစ်နေပါသည် ✨'))
     } catch {
-      setStatusMessage('USDZ export ပြုလုပ်ရာတွင် အခက်အခဲ ရှိနေပါသည်။')
+      setStatusMessage(t('USDZ export ပြုလုပ်ရာတွင် အခက်အခဲ ရှိနေပါသည်။'))
     } finally {
       setExporting(null)
     }
@@ -72,15 +73,17 @@ export function WebARModal({
 
   async function handleLaunchAndroid() {
     setExporting('android')
-    setStatusMessage('Android အတွက် 3D မော်ဒယ် ပြင်ဆင်နေပါသည်...')
+    setStatusMessage(t('Android အတွက် 3D မော်ဒယ် ပြင်ဆင်နေပါသည်...'))
     try {
       const blob = await exportCakeToGLB(recipe)
       triggerGLBDownload(blob, `${cakeTitle}.glb`)
       setStatusMessage(
-        '3D မော်ဒယ် ဒေါင်းလုဒ်ပြီးပါပြီ! Google Files သို့မဟုတ် 3D Viewer ဖြင့် ဖွင့်၍ "View in your space" ကို နှိပ်ပါ ✨',
+        t(
+          '3D မော်ဒယ် ဒေါင်းလုဒ်ပြီးပါပြီ! Google Files သို့မဟုတ် 3D Viewer ဖြင့် ဖွင့်၍ "View in your space" ကို နှိပ်ပါ ✨',
+        ),
       )
     } catch {
-      setStatusMessage('GLB export ပြုလုပ်ရာတွင် အခက်အခဲ ရှိနေပါသည်။')
+      setStatusMessage(t('GLB export ပြုလုပ်ရာတွင် အခက်အခဲ ရှိနေပါသည်။'))
     } finally {
       setExporting(null)
     }
@@ -106,14 +109,12 @@ export function WebARModal({
     >
       <div className="webar-modal-window" onClick={(e) => e.stopPropagation()}>
         <div className="webar-modal-header">
-          <div className="webar-badge">
-            WebAR (Augmented Reality)
-          </div>
+          <div className="webar-badge">WebAR (Augmented Reality)</div>
           <button
             type="button"
             className="icon-button"
             onClick={onClose}
-            aria-label="ပိတ်မယ်"
+            aria-label={t('ပိတ်မယ်')}
           >
             <X size={18} />
           </button>
@@ -123,21 +124,22 @@ export function WebARModal({
           View in your space
         </h3>
         <p className="webar-modal-desc">
-          ဒီကိတ်မုန့် 3D model လေးကို အခန်း၊ စားပွဲ ပေါ်တွင် ကင်မရာဖွင့်၍
-          ချထားကြည့်ရှုနိုင်ပါသည်။
+          {t(
+            'ဒီကိတ်မုန့် 3D model လေးကို အခန်း၊ စားပွဲ ပေါ်တွင် ကင်မရာဖွင့်၍ ချထားကြည့်ရှုနိုင်ပါသည်။',
+          )}
         </p>
 
         {/* Platform Status Indicator */}
         <div className="webar-platform-box">
           <Smartphone size={18} />
           <span>
-            လက်ရှိ စက်အမျိုးအစား —{' '}
+            {t('လက်ရှိ စက်အမျိုးအစား —')}{' '}
             <strong>
               {platform === 'ios'
                 ? '🍎 Apple iPhone / iPad (iOS AR Quick Look)'
                 : platform === 'android'
                   ? '🤖 Android (Google Scene Viewer / 3D Viewer)'
-                  : '💻 Desktop ကွန်ပျူတာ'}
+                  : t('💻 Desktop ကွန်ပျူတာ')}
             </strong>
           </span>
         </div>
@@ -145,7 +147,7 @@ export function WebARModal({
         {statusMessage && (
           <div className="webar-status-alert" role="status">
             <CheckCircle2 size={16} />
-            <span>{statusMessage}</span>
+            <span>{t(statusMessage ?? '')}</span>
           </div>
         )}
 
@@ -161,8 +163,8 @@ export function WebARModal({
               >
                 <Eye size={18} />
                 {exporting === 'ios'
-                  ? '3D မော်ဒယ် ပြင်ဆင်နေပါသည်...'
-                  : '✨ AR ဖြင့် ကင်မရာဖွင့်ကြည့်မည်'}
+                  ? t('3D မော်ဒယ် ပြင်ဆင်နေပါသည်...')
+                  : t('✨ AR ဖြင့် ကင်မရာဖွင့်ကြည့်မည်')}
               </button>
               <button
                 type="button"
@@ -170,12 +172,12 @@ export function WebARModal({
                 onClick={handleDownloadUSDZ}
                 disabled={exporting !== null}
               >
-                <Download size={15} /> .usdz ဖိုင် ဒေါင်းလုဒ်ဆွဲမည်
+                <Download size={15} /> {t('.usdz ဖိုင် ဒေါင်းလုဒ်ဆွဲမည်')}
               </button>
               <p className="webar-hint-text">
-                💡 Safari browser ဖြင့် အကောင်းဆုံး အလုပ်လုပ်ပါသည်။
-                ကင်မရာပွင့်လာပါက အလင်းရောင်ကောင်းသော စားပွဲ သို့မဟုတ်
-                ကြမ်းပြင်ကို ချိန်ပေးပါ။
+                {t(
+                  '💡 Safari browser ဖြင့် အကောင်းဆုံး အလုပ်လုပ်ပါသည်။ ကင်မရာပွင့်လာပါက အလင်းရောင်ကောင်းသော စားပွဲ သို့မဟုတ် ကြမ်းပြင်ကို ချိန်ပေးပါ။',
+                )}
               </p>
             </div>
           )}
@@ -190,8 +192,8 @@ export function WebARModal({
               >
                 <Eye size={18} />
                 {exporting === 'android'
-                  ? '3D မော်ဒယ် ပြင်ဆင်နေပါသည်...'
-                  : '✨ 3D / AR မော်ဒယ် (.glb) ဖွင့်ကြည့်မည်'}
+                  ? t('3D မော်ဒယ် ပြင်ဆင်နေပါသည်...')
+                  : t('✨ 3D / AR မော်ဒယ် (.glb) ဖွင့်ကြည့်မည်')}
               </button>
               <button
                 type="button"
@@ -199,12 +201,12 @@ export function WebARModal({
                 onClick={handleDownloadGLB}
                 disabled={exporting !== null}
               >
-                <Download size={15} /> .glb ဖိုင် ဒေါင်းလုဒ်ဆွဲမည်
+                <Download size={15} /> {t('.glb ဖိုင် ဒေါင်းလုဒ်ဆွဲမည်')}
               </button>
               <p className="webar-hint-text">
-                💡 ဒေါင်းလုဒ်ရရှိသော `.glb` ဖိုင်ကို Google Files သို့မဟုတ်
-                Google 3D Viewer ဖြင့် ဖွင့်ပြီး "View in your space" ကို နှိပ်၍
-                AR ကြည့်နိုင်ပါသည်။
+                {t(
+                  '💡 ဒေါင်းလုဒ်ရရှိသော `.glb` ဖိုင်ကို Google Files သို့မဟုတ် Google 3D Viewer ဖြင့် ဖွင့်ပြီး "View in your space" ကို နှိပ်၍ AR ကြည့်နိုင်ပါသည်။',
+                )}
               </p>
             </div>
           )}
@@ -221,8 +223,10 @@ export function WebARModal({
                     />
                   </div>
                   <p className="webar-qr-caption">
-                    <QrCode size={14} /> ဖုန်းကင်မရာဖြင့်
-                    scan ဖတ်၍ AR တိုက်ရိုက် ကြည့်ရှုနိုင်ပါသည်။
+                    <QrCode size={14} />{' '}
+                    {t(
+                      'ဖုန်းကင်မရာဖြင့် scan ဖတ်၍ AR တိုက်ရိုက် ကြည့်ရှုနိုင်ပါသည်။',
+                    )}
                   </p>
                 </div>
               )}
@@ -234,7 +238,7 @@ export function WebARModal({
                   onClick={handleDownloadUSDZ}
                   disabled={exporting !== null}
                 >
-                  <Download size={15} /> Apple ဖိုင် (.usdz) ဒေါင်းလုဒ်
+                  <Download size={15} /> {t('Apple ဖိုင် (.usdz) ဒေါင်းလုဒ်')}
                 </button>
                 <button
                   type="button"
@@ -242,7 +246,7 @@ export function WebARModal({
                   onClick={handleDownloadGLB}
                   disabled={exporting !== null}
                 >
-                  <Download size={15} /> 3D မော်ဒယ် (.glb) ဒေါင်းလုဒ်
+                  <Download size={15} /> {t('3D မော်ဒယ် (.glb) ဒေါင်းလုဒ်')}
                 </button>
               </div>
             </div>

@@ -1,5 +1,7 @@
+import { t } from '../i18n/locale.ts'
 export interface RsvpResponse {
   id: string
+  cloud?: boolean
   cardId: string
   guestName: string
   attending: boolean
@@ -94,8 +96,10 @@ export function saveRsvpResponse(
   const updated = [item, ...existing]
   try {
     storage.setItem(storageKey(cardId), JSON.stringify(updated))
+    if (typeof window !== 'undefined')
+      window.dispatchEvent(new Event('rsvp-updated'))
   } catch {
-    // Ignore quota errors gracefully
+    throw new Error('RSVP storage unavailable')
   }
   return item
 }
@@ -128,16 +132,16 @@ export function clearRsvpResponses(
 
 export function exportRsvpCsv(responses: RsvpResponse[]): string {
   const headers = [
-    'ဧည့်သည်အမည်',
-    'တက်ရောက်မှု',
-    'လူဦးရေ',
-    'ဖုန်း',
-    'ဆုမွန်စကား',
-    'ရက်စွဲ',
+    t('ဧည့်သည်အမည်'),
+    t('တက်ရောက်မှု'),
+    t('လူဦးရေ'),
+    t('ဖုန်း'),
+    t('ဆုမွန်စကား'),
+    t('ရက်စွဲ'),
   ]
   const rows = responses.map((r) => [
     `"${r.guestName.replace(/"/g, '""')}"`,
-    r.attending ? '"တက်ရောက်ပါမည်"' : '"မတက်ရောက်နိုင်ပါ"',
+    r.attending ? t('"တက်ရောက်ပါမည်"') : t('"မတက်ရောက်နိုင်ပါ"'),
     r.guestCount,
     `"${(r.phone || '').replace(/"/g, '""')}"`,
     `"${(r.notes || '').replace(/"/g, '""')}"`,

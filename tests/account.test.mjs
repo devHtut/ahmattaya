@@ -198,4 +198,3 @@ test('signUpWithEmailPassword registers and verifies with 6-digit OTP', async ()
     ['verify', { email: 'new@example.com', token: '654321', type: 'signup' }],
   ])
 })
-

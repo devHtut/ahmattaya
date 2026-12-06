@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n/locale.ts'
 import { useEffect, useState } from 'react'
 import { Link, Route, Routes, useParams } from 'react-router-dom'
 import { getReceiverClient } from '../../shared/cloud/client'
@@ -15,19 +16,21 @@ type Snapshot = Awaited<ReturnType<typeof loadPublishedCard>>
 function Unavailable({ retry }: { retry?: () => void }) {
   return (
     <main id="main-content" className="empty-page">
-      <h1>ကတ်လေးကို ဖွင့်မရသေးပါ</h1>
+      <h1>{t('ကတ်လေးကို ဖွင့်မရသေးပါ')}</h1>
       <p>
         {retry
-          ? 'Internet ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်ကြိုးစားပါ။'
-          : 'Link မှားနေတာ သို့မဟုတ် ပေးပို့သူက link ကို ပိတ်ထားတာ ဖြစ်နိုင်ပါတယ်။'}
+          ? t('Internet ချိတ်ဆက်မှုကို စစ်ပြီး ပြန်ကြိုးစားပါ။')
+          : t(
+              'Link မှားနေတာ သို့မဟုတ် ပေးပို့သူက link ကို ပိတ်ထားတာ ဖြစ်နိုင်ပါတယ်။',
+            )}
       </p>
       {retry && (
         <button className="button primary" onClick={retry}>
-          ပြန်ကြိုးစားမယ်
+          {t('ပြန်ကြိုးစားမယ်')}
         </button>
       )}
       <Link className="button secondary" to="/">
-        အမှတ်တရ သို့
+        {t('အမှတ်တရ သို့')}
       </Link>
     </main>
   )
@@ -102,7 +105,7 @@ function PublishedCardPage() {
   if (state.id !== publicId || (!state.card && !state.error))
     return (
       <main id="main-content" className="empty-page" role="status">
-        <p>သင့်အတွက် ကတ်လေးကို ဖွင့်နေပါတယ်…</p>
+        <p>{t('သင့်အတွက် ကတ်လေးကို ဖွင့်နေပါတယ်…')}</p>
       </main>
     )
   if (!state.card)

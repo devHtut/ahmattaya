@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { useEffect, useRef, useState } from 'react'
 import { Download, RefreshCw } from 'lucide-react'
 import { getReceiverClient } from '../../../shared/cloud/client'
@@ -42,7 +43,9 @@ export default function QrInvitation({
         if (!cancelled) {
           setImages(null)
           setError(
-            'QR ဖိတ်စာကို ပြင်ဆင်မရပါ။ Internet နဲ့ Publish link ကို စစ်ပြီး ပြန်ကြိုးစားပါ။',
+            t(
+              'QR ဖိတ်စာကို ပြင်ဆင်မရပါ။ Internet နဲ့ Publish link ကို စစ်ပြီး ပြန်ကြိုးစားပါ။',
+            ),
           )
           setLoading(false)
         }
@@ -70,7 +73,9 @@ export default function QrInvitation({
         setLoading(true)
         setRetry((n) => n + 1)
         setNotice(
-          'Publish ကတ် ပြောင်းထားလို့ QR ဖိတ်စာကို အသစ်ပြင်ဆင်ပေးနေပါတယ်။ ပြီးရင် Download ပြန်နှိပ်ပေးပါ။',
+          t(
+            'Publish ကတ် ပြောင်းထားလို့ QR ဖိတ်စာကို အသစ်ပြင်ဆင်ပေးနေပါတယ်။ ပြီးရင် Download ပြန်နှိပ်ပေးပါ။',
+          ),
         )
         return
       }
@@ -83,7 +88,9 @@ export default function QrInvitation({
     } catch {
       if (alive.current)
         setError(
-          'Link ပိတ်ထားတာ သို့မဟုတ် ချိတ်ဆက်မှုမရတာ ဖြစ်နိုင်လို့ Download မလုပ်ထားပါ။ Publish link ကို ပြန်စစ်ပေးပါ။',
+          t(
+            'Link ပိတ်ထားတာ သို့မဟုတ် ချိတ်ဆက်မှုမရတာ ဖြစ်နိုင်လို့ Download မလုပ်ထားပါ။ Publish link ကို ပြန်စစ်ပေးပါ။',
+          ),
         )
     } finally {
       running.current = false
@@ -92,12 +99,13 @@ export default function QrInvitation({
   }
   return (
     <div className="qr-invitation">
-      <h4>QR ဖိတ်စာ</h4>
+      <h4>{t('QR ဖိတ်စာ')}</h4>
       <p className="field-hint">
-        ဖိတ်စာပုံကို ပို့ပေးနိုင်သလို ပုံနှိပ်ပြီးလည်း သုံးနိုင်ပါတယ်။ Scan
-        လုပ်ရင် Publish လုပ်ထားတဲ့ကတ် ဖွင့်ပေးပါမယ်။
+        {t(
+          'ဖိတ်စာပုံကို ပို့ပေးနိုင်သလို ပုံနှိပ်ပြီးလည်း သုံးနိုင်ပါတယ်။ Scan လုပ်ရင် Publish လုပ်ထားတဲ့ကတ် ဖွင့်ပေးပါမယ်။',
+        )}
       </p>
-      {loading && <p role="status">QR ဖိတ်စာ ပြင်ဆင်နေပါတယ်…</p>}
+      {loading && <p role="status">{t('QR ဖိတ်စာ ပြင်ဆင်နေပါတယ်…')}</p>}
       {!loading && images && (
         <>
           <img
@@ -105,7 +113,7 @@ export default function QrInvitation({
             src={images.ticket}
             width={1080}
             height={1440}
-            alt="Published ကတ်ကို ဖွင့်နိုင်တဲ့ QR ဖိတ်စာ နမူနာ"
+            alt={t('Published ကတ်ကို ဖွင့်နိုင်တဲ့ QR ဖိတ်စာ နမူနာ')}
           />
           <div className="publish-actions">
             <button
@@ -113,7 +121,7 @@ export default function QrInvitation({
               disabled={disabled || checking}
               onClick={() => void download('ticket')}
             >
-              <Download size={14} /> ဖိတ်စာ PNG
+              <Download size={14} /> {t('ဖိတ်စာ PNG')}
             </button>
             <button
               className="button secondary"
@@ -127,13 +135,13 @@ export default function QrInvitation({
       )}
       {notice && (
         <p role="status" className="field-hint">
-          {notice}
+          {t(notice ?? '')}
         </p>
       )}
-      {checking && <p role="status">Link ကို စစ်နေပါတယ်…</p>}
+      {checking && <p role="status">{t('Link ကို စစ်နေပါတယ်…')}</p>}
       {error && (
         <p className="music-error" role="alert">
-          {error}
+          {t(error ?? '')}
         </p>
       )}
       {!loading && error && (
@@ -145,12 +153,13 @@ export default function QrInvitation({
             setRetry((n) => n + 1)
           }}
         >
-          <RefreshCw size={14} /> ပြန်စမ်းမယ်
+          <RefreshCw size={14} /> {t('ပြန်စမ်းမယ်')}
         </button>
       )}
       <p className="field-hint">
-        Link ပိတ်ရင် QR ကနေ ကတ်ကို ဖွင့်မရတော့ပါ။ ဖိတ်စာပုံမှာ Publish
-        လုပ်ထားတဲ့ စာသားကိုပဲ သုံးပါတယ်။
+        {t(
+          'Link ပိတ်ရင် QR ကနေ ကတ်ကို ဖွင့်မရတော့ပါ။ ဖိတ်စာပုံမှာ Publish လုပ်ထားတဲ့ စာသားကိုပဲ သုံးပါတယ်။',
+        )}
       </p>
     </div>
   )

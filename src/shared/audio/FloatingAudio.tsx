@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale.ts'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Music, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import type { MusicConfig } from '../models/music'
@@ -49,14 +50,14 @@ export function FloatingAudio({
   }
 
   return (
-    <div className="floating-audio" role="group" aria-label="နောက်ခံသံစဉ်">
+    <div className="floating-audio" role="group" aria-label={t('နောက်ခံသံစဉ်')}>
       <audio
         ref={element}
         src={track.src}
         preload="auto"
         loop={music.loop}
         muted={muted}
-        aria-label={`${track.title} နားထောင်မယ်`}
+        aria-label={t('{0} နားထောင်မယ်', [track.title])}
         onError={() => setFailed(true)}
         onCanPlay={() => setFailed(false)}
         onPlay={() => setPlaying(true)}
@@ -75,7 +76,7 @@ export function FloatingAudio({
       <button
         className="fa-btn"
         onClick={toggle}
-        aria-label={playing ? 'သီချင်း ခေတ္တရပ်မယ်' : 'သီချင်း ဖွင့်မယ်'}
+        aria-label={playing ? t('သီချင်း ခေတ္တရပ်မယ်') : t('သီချင်း ဖွင့်မယ်')}
       >
         {playing ? <Pause size={14} /> : <Play size={14} />}
       </button>
@@ -83,13 +84,13 @@ export function FloatingAudio({
         className="fa-btn"
         onClick={() => setMuted((value) => !value)}
         aria-pressed={muted}
-        aria-label={muted ? 'အသံ ပြန်ဖွင့်မယ်' : 'အသံပိတ်မယ်'}
+        aria-label={muted ? t('အသံ ပြန်ဖွင့်မယ်') : t('အသံပိတ်မယ်')}
       >
         {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
       </button>
       {failed && (
         <p role="alert" className="fa-error">
-          <Music size={11} /> သီချင်း ဖွင့်မရပါ
+          <Music size={11} /> {t('သီချင်း ဖွင့်မရပါ')}
         </p>
       )}
     </div>

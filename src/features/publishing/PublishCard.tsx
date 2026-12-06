@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n/locale.ts'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Copy, ExternalLink, Link2, Link2Off, QrCode } from 'lucide-react'
 import type { ProjectWorkspace } from '../creator/hooks/useCreatorDraft'
@@ -106,17 +107,17 @@ export function PublishCard({
         remove && publication
           ? await unpublish(client, publication.id)
           : await publishProject(client, effectiveOwner, project, {
-            onSaved: (receipt) => w.recordCloudSave(project.id, receipt),
-            onProgress: (p) => {
-              if (alive.current) setProgress(p)
-            },
-          })
+              onSaved: (receipt) => w.recordCloudSave(project.id, receipt),
+              onProgress: (p) => {
+                if (alive.current) setProgress(p)
+              },
+            })
       if (alive.current) {
         setPublication(result)
         setFeedback(
           remove
-            ? 'Link ပိတ်ပြီးပါပြီ။'
-            : '✓ Publish ပြီးပါပြီ။ ဒီ link ကို ချစ်ရသူဆီ ပို့နိုင်ပါပြီ။',
+            ? t('Link ပိတ်ပြီးပါပြီ။')
+            : t('✓ Publish ပြီးပါပြီ။ ဒီ link ကို ချစ်ရသူဆီ ပို့နိုင်ပါပြီ။'),
         )
       }
     } catch (err) {
@@ -134,18 +135,18 @@ export function PublishCard({
   async function copy() {
     try {
       await navigator.clipboard.writeText(url)
-      if (alive.current) setFeedback('Link ကူးပြီးပါပြီ။')
+      if (alive.current) setFeedback(t('Link ကူးပြီးပါပြီ။'))
     } catch {
       if (alive.current)
-        setFeedback('အောက်က link ကို ရွေးပြီး ကိုယ်တိုင် ကူးယူနိုင်ပါတယ်။')
+        setFeedback(t('အောက်က link ကို ရွေးပြီး ကိုယ်တိုင် ကူးယူနိုင်ပါတယ်။'))
     }
   }
   return (
     <section className="publish-card" aria-labelledby="publish-heading">
       <h3 id="publish-heading">
-        <Link2 size={18} /> ချစ်ရသူဆီ ပို့မယ်
+        <Link2 size={18} /> {t('ချစ်ရသူဆီ ပို့မယ်')}
       </h3>
-      {loading && <p role="status">Share link ကို စစ်နေပါတယ်…</p>}
+      {loading && <p role="status">{t('Share link ကို စစ်နေပါတယ်…')}</p>}
       <button
         className="button primary"
         disabled={
@@ -158,19 +159,22 @@ export function PublishCard({
         onClick={() => void act()}
       >
         {busy
-          ? 'အွန်လိုင်းပေါ် တင်နေပါသည်…'
+          ? t('အွန်လိုင်းပေါ် တင်နေပါသည်…')
           : publication?.active
-            ? 'ပြင်ဆင်ထားချက်များကို Update လုပ်မည်'
-            : 'Publish လုပ်ပြီး Link ယူမည် 🚀'}
+            ? t('ပြင်ဆင်ထားချက်များကို Update လုပ်မည်')
+            : t('Publish လုပ်ပြီး Link ယူမည် 🚀')}
       </button>
       {progress && progress.total > 0 && (
         <p role="status">
-          ပုံ/သီချင်း ပြင်ဆင်နေပါတယ် · {progress.completed} / {progress.total}
+          {t('ပုံ/သီချင်း ပြင်ဆင်နေပါတယ် ·')}
+          {progress.completed} / {progress.total}
         </p>
       )}
       {url && (
         <div className="published-link">
-          <label htmlFor="receiver-link">Receiver ကို ပေးမယ့် link</label>
+          <label htmlFor="receiver-link">
+            {t('Receiver ကို ပေးမယ့် link')}
+          </label>
           <input
             id="receiver-link"
             readOnly
@@ -179,7 +183,7 @@ export function PublishCard({
           />
           <div className="publish-actions">
             <button className="button secondary" onClick={() => void copy()}>
-              <Copy size={14} /> Link ကူးမယ်
+              <Copy size={14} /> {t('Link ကူးမယ်')}
             </button>
             <a
               className="button secondary"
@@ -187,14 +191,14 @@ export function PublishCard({
               target="_blank"
               rel="noopener noreferrer"
             >
-              <ExternalLink size={14} /> ဖွင့်ကြည့်မယ်
+              <ExternalLink size={14} /> {t('ဖွင့်ကြည့်မယ်')}
             </a>
             <button
               className="button ghost"
               disabled={disabled || busy}
               onClick={() => void act(true)}
             >
-              <Link2Off size={14} /> Link ပိတ်မယ်
+              <Link2Off size={14} /> {t('Link ပိတ်မယ်')}
             </button>
           </div>
           <button
@@ -204,10 +208,10 @@ export function PublishCard({
             aria-expanded={qrOpened}
           >
             <QrCode size={16} />{' '}
-            {qrOpened ? 'QR ဖိတ်စာ ပိတ်မယ်' : 'QR ဖိတ်စာ ယူမယ်'}
+            {qrOpened ? t('QR ဖိတ်စာ ပိတ်မယ်') : t('QR ဖိတ်စာ ယူမယ်')}
           </button>
           {qrOpened && publication && (
-            <Suspense fallback={<p role="status">QR ပြင်ဆင်နေပါတယ်…</p>}>
+            <Suspense fallback={<p role="status">{t('QR ပြင်ဆင်နေပါတယ်…')}</p>}>
               <QrInvitation
                 key={`${publication.id}:${publication.revision}`}
                 id={publication.id}
@@ -219,19 +223,20 @@ export function PublishCard({
           <p className="field-hint">
             {publication?.published_at &&
               new Date(publication.published_at).toLocaleString()}{' '}
-            · Publish ပြန်လုပ်ရင် ဒီ link အတိုင်းပဲ ဖြစ်ပါတယ်။ Link ပိတ်ရင်
-            အသစ်ဖွင့်ကြည့်လို့မရတော့ပါ။
+            {t(
+              '· Publish ပြန်လုပ်ရင် ဒီ link အတိုင်းပဲ ဖြစ်ပါတယ်။ Link ပိတ်ရင် အသစ်ဖွင့်ကြည့်လို့မရတော့ပါ။',
+            )}
           </p>
         </div>
       )}
       {feedback && (
         <p className="cloud-success" role="status">
-          {feedback}
+          {t(feedback ?? '')}
         </p>
       )}
       {error && (
         <p className="music-error" role="alert">
-          {error}
+          {t(error ?? '')}
         </p>
       )}
     </section>

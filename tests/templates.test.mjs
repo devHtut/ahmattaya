@@ -1,4 +1,6 @@
 import test from 'node:test'
+import { existsSync } from 'node:fs'
+import { ALL_STICKERS } from '../src/shared/stickers/stickers-catalog.ts'
 import assert from 'node:assert/strict'
 import {
   templateCatalog,
@@ -96,4 +98,51 @@ test('template projects roundtrip beside an existing custom project without repl
   assert.equal(restored.status, 'restored')
   assert.deepEqual(restored.library.projects[0], snapshot)
   assert.deepEqual(restored.library, library)
+})
+
+test('templates keep covers sticker-free and decorate inner pages with shipped, editable stickers', () => {
+  const sources = new Set(ALL_STICKERS.map((sticker) => sticker.src))
+  const layouts = new Set()
+  for (const template of templateCatalog) {
+    const card = createTemplateCard(template.id)
+    assert.equal(
+      card.elements.some((element) => element.pageId === 'cover'),
+      false,
+    )
+    for (const pageId of card.pages.map((page) => page.id)) {
+      const stickers = card.elements.filter(
+        (element) => element.pageId === pageId,
+      )
+      assert.ok(stickers.length >= 2, `${template.id}/${pageId}`)
+      for (const sticker of stickers) {
+        assert.equal(sticker.shape, 'sticker')
+        assert.ok(sources.has(sticker.stickerSrc), sticker.stickerSrc)
+        assert.ok(
+          existsSync(
+            new URL(`../public${sticker.stickerSrc}`, import.meta.url),
+          ),
+        )
+        assert.ok(
+          sticker.frame.x <= 10 ||
+            sticker.frame.x >= 90 ||
+            sticker.frame.y <= 10 ||
+            sticker.frame.y >= 90,
+        )
+      }
+    }
+    layouts.add(template.stickers.layout)
+    const other = createTemplateCard(template.id)
+    if (card.elements[0]) {
+      card.elements[0].frame.x = 50
+      card.elements[0].stickerSrc = '/changed.png'
+    }
+    assert.deepEqual(createTemplateCard(template.id).elements, other.elements)
+  }
+  assert.equal(layouts.size, 6)
+  for (const occasion of occasions) {
+    assert.ok(
+      templateCatalog.filter((item) => item.occasion === occasion.id).length >=
+        4,
+    )
+  }
 })

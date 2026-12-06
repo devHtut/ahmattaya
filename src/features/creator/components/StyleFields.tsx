@@ -1,13 +1,34 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { BackgroundFields } from './BackgroundFields'
 import type { CardAppearance, CardConfig } from '../../../shared/models/card'
 import { palettes } from '../../../shared/templates/card-styles'
 import { TextStyleFields } from './TextStyleFields'
 
 const colorLabels: { key: keyof CardAppearance['colors']; label: string }[] = [
-  { key: 'background', label: 'နောက်ခံရောင်' },
-  { key: 'surface', label: 'အပေါ်ခံရောင်' },
-  { key: 'text', label: 'စာသားရောင်' },
-  { key: 'accent', label: 'အလှဆင်ရောင်' },
+  {
+    key: 'background',
+    get label() {
+      return t('နောက်ခံရောင်')
+    },
+  },
+  {
+    key: 'surface',
+    get label() {
+      return t('အပေါ်ခံရောင်')
+    },
+  },
+  {
+    key: 'text',
+    get label() {
+      return t('စာသားရောင်')
+    },
+  },
+  {
+    key: 'accent',
+    get label() {
+      return t('အလှဆင်ရောင်')
+    },
+  },
 ]
 export function StyleFields({
   card,
@@ -20,7 +41,7 @@ export function StyleFields({
     <div className="style-fields">
       <BackgroundFields card={card} onChange={onChange} />
       <fieldset>
-        <legend>လိုက်ဖက်တဲ့ အရောင်တွဲများ</legend>
+        <legend>{t('လိုက်ဖက်တဲ့ အရောင်တွဲများ')}</legend>
         <div className="palette-grid">
           {palettes.map((palette) => (
             <button
@@ -53,7 +74,7 @@ export function StyleFields({
         </div>
       </fieldset>
       <fieldset>
-        <legend>ကိုယ်ပိုင် အရောင်ရွေးမယ်</legend>
+        <legend>{t('ကိုယ်ပိုင် အရောင်ရွေးမယ်')}</legend>
         <div className="color-controls">
           {colorLabels.map(({ key, label }) => (
             <label className="color-control" key={key}>
@@ -79,7 +100,9 @@ export function StyleFields({
           ))}
         </div>
         <p className="field-hint">
-          နောက်ခံနဲ့ စာသားရောင် ကွဲကွဲပြားပြား ရွေးပေးရင် ပိုဖတ်ရလွယ်ပါတယ်။
+          {t(
+            'နောက်ခံနဲ့ စာသားရောင် ကွဲကွဲပြားပြား ရွေးပေးရင် ပိုဖတ်ရလွယ်ပါတယ်။',
+          )}
         </p>
       </fieldset>
       <TextStyleFields
@@ -103,9 +126,9 @@ export function StyleFields({
             },
           })
         }
-        legend="စာလုံးပုံစံ ပြင်မယ်"
-        headingLabel="ခေါင်းစဉ်"
-        bodyLabel="ဆုတောင်းစာ"
+        legend={t('စာလုံးပုံစံ ပြင်မယ်')}
+        headingLabel={t('ခေါင်းစဉ်')}
+        bodyLabel={t('ဆုတောင်းစာ')}
       />
     </div>
   )

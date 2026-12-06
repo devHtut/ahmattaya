@@ -1,4 +1,7 @@
+import { t } from '../shared/i18n/locale.ts'
 import { lazy, Suspense } from 'react'
+import { LanguageSwitcher } from '../shared/i18n/LanguageSwitcher'
+import { useLocale } from '../shared/i18n/useLocale'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { FolderKanban, LayoutTemplate, Pencil, Plus } from 'lucide-react'
 import { HomePage } from '../features/home/HomePage'
@@ -14,13 +17,22 @@ const ReceiverRoutes = lazy(
   () => import('../features/receiver/PublishedCardPage'),
 )
 export default function App() {
+  useLocale()
+  return (
+    <>
+      <LanguageSwitcher />
+      <AppRoutes />
+    </>
+  )
+}
+function AppRoutes() {
   const { pathname } = useLocation()
   if (pathname === '/r' || pathname.startsWith('/r/'))
     return (
       <Suspense
         fallback={
           <main id="main-content" className="empty-page" role="status">
-            ကတ်လေးကို ဖွင့်နေပါတယ်…
+            {t('ကတ်လေးကို ဖွင့်နေပါတယ်…')}
           </main>
         }
       >
@@ -39,17 +51,21 @@ function EditorApp() {
   return (
     <>
       <a className="skip-link" href="#main-content">
-        အကြောင်းအရာသို့ သွားရန်
+        {t('အကြောင်းအရာသို့ သွားရန်')}
       </a>
       {!isReceiver &&
         (isEditor && workspace.hasActiveProject ? (
           <EditorToolbar key={workspace.project.id} workspace={workspace} />
         ) : (
-          <header className="atelier-bar">
-            <Link to="/" className="atelier-brand" aria-label="အမှတ်တရ - AhMatTaYa">
+          <header className="atelier-bar site-bar">
+            <Link
+              to="/"
+              className="atelier-brand"
+              aria-label={t('အမှတ်တရ - AhMatTaYa')}
+            >
               <img
                 src="/logo.png"
-                alt="အမှတ်တရ"
+                alt={t('အမှတ်တရ')}
                 className="atelier-logo-img"
               />
             </Link>
@@ -61,15 +77,15 @@ function EditorApp() {
                 title="Templates"
               >
                 <LayoutTemplate size={16} />
-                <span>နမူနာ</span>
+                <span>{t('နမူနာ')}</span>
               </Link>
               <Link
                 to="/projects"
                 className={`bar-link ${location.pathname === '/projects' ? 'active' : ''}`}
-                title="ကတ်များ"
+                title={t('ကတ်များ')}
               >
                 <FolderKanban size={16} />
-                <span>ကတ်များ</span>
+                <span>{t('ကတ်များ')}</span>
               </Link>
               <CloudSyncButton workspace={workspace} />
               {workspace.hasActiveProject ? (
@@ -83,10 +99,10 @@ function EditorApp() {
                     alignItems: 'center',
                     gap: '6px',
                   }}
-                  title="လက်ရှိ ပြင်ဆင်နေသော ကတ်သို့ သွားရန်"
+                  title={t('လက်ရှိ ပြင်ဆင်နေသော ကတ်သို့ သွားရန်')}
                 >
                   <Pencil size={13} />
-                  <span>ကတ် ဆက်ပြင်မယ်</span>
+                  <span>{t('ကတ် ဆက်ပြင်မယ်')}</span>
                 </Link>
               ) : (
                 <Link
@@ -101,7 +117,7 @@ function EditorApp() {
                   }}
                 >
                   <Plus size={14} />
-                  <span>ကတ်အသစ် ဖန်တီးမယ်</span>
+                  <span>{t('ကတ်အသစ် ဖန်တီးမယ်')}</span>
                 </Link>
               )}
             </div>
@@ -148,9 +164,9 @@ function EditorApp() {
           path="*"
           element={
             <main id="main-content" className="empty-page">
-              <h1>စာမျက်နှာ မတွေ့ပါ</h1>
+              <h1>{t('စာမျက်နှာ မတွေ့ပါ')}</h1>
               <Link className="button primary" to="/">
-                ပြန်သွားမယ်
+                {t('ပြန်သွားမယ်')}
               </Link>
             </main>
           }

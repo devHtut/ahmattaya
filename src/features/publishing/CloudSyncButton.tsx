@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n/locale.ts'
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { Cloud, X } from 'lucide-react'
 import { CloudConnection } from './CloudConnection'
@@ -40,8 +41,12 @@ export const CloudSyncButton = forwardRef<
       <button
         type="button"
         className="icon-button"
-        aria-label="Cloud ကတ်များ"
-        title={isPermanent ? 'တခြားစက်များနှင့် ချိတ်ဆက်ရန် (Cloud Sync)' : 'အကောင့်ဝင်ရန် (Sign In)'}
+        aria-label={t('Cloud ကတ်များ')}
+        title={
+          isPermanent
+            ? t('တခြားစက်များနှင့် ချိတ်ဆက်ရန် (Cloud Sync)')
+            : t('အကောင့်ဝင်ရန် (Sign In)')
+        }
         onClick={handleOpen}
       >
         <Cloud size={17} />
@@ -66,27 +71,28 @@ export const CloudSyncButton = forwardRef<
       >
         <div className="share-dialog-header">
           <h2 id="cloud-sync-dialog-heading">
-            တခြားစက်များနှင့် ချိတ်ဆက်ရန် (Cloud Sync)
+            {t('တခြားစက်များနှင့် ချိတ်ဆက်ရန် (Cloud Sync)')}
           </h2>
           <button
             type="button"
             className="icon-button"
-            aria-label="ပိတ်မယ်"
+            aria-label={t('ပိတ်မယ်')}
             onClick={() => cloudDialog.current?.close()}
           >
             <X size={16} />
           </button>
         </div>
         <p className="share-dialog-desc">
-          အီးမေးလ်ဖြင့် အကောင့်ဝင်ထားပါက လက်ရှိဖန်တီးထားသော ကတ်များကို အခြားဖုန်း
-          သို့မဟုတ် ကွန်ပျူတာများမှလည်း အချိန်မရွေး ပြန်လည်ဖွင့်ဖောက်ပြင်ဆင်နိုင်မည်
-          ဖြစ်ပါသည်။
+          {t(
+            'အီးမေးလ်ဖြင့် အကောင့်ဝင်ထားပါက လက်ရှိဖန်တီးထားသော ကတ်များကို အခြားဖုန်း သို့မဟုတ် ကွန်ပျူတာများမှလည်း အချိန်မရွေး ပြန်လည်ဖွင့်ဖောက်ပြင်ဆင်နိုင်မည် ဖြစ်ပါသည်။',
+          )}
         </p>
         {(workspace.saveStatus === 'error' ||
           workspace.saveStatus === 'blocked') && (
           <p role="alert" className="music-error">
-            လက်ရှိပြင်ထားတာတွေ မသိမ်းရသေးပါ။ Editor မှာ သိမ်းဆည်းမှုအခြေအနေကို
-            ပြန်စစ်ပေးပါ။
+            {t(
+              'လက်ရှိပြင်ထားတာတွေ မသိမ်းရသေးပါ။ Editor မှာ သိမ်းဆည်းမှုအခြေအနေကို ပြန်စစ်ပေးပါ။',
+            )}
           </p>
         )}
         {cloudOpened && (

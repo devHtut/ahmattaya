@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { useEffect, useState } from 'react'
 import {
   type CardConfig,
@@ -15,7 +16,16 @@ import {
   STICKER_CATEGORIES,
   type StickerItem,
 } from '../../../shared/stickers/stickers-catalog'
-import { Copy, Trash2, Sparkles, Type, X, ChevronUp, ChevronDown, Check } from 'lucide-react'
+import {
+  Copy,
+  Trash2,
+  Sparkles,
+  Type,
+  X,
+  ChevronUp,
+  ChevronDown,
+  Check,
+} from 'lucide-react'
 
 export function ElementFields({
   card,
@@ -31,7 +41,9 @@ export function ElementFields({
   onSelectElement: (id: string | null) => void
 }) {
   const [stickerModalOpen, setStickerModalOpen] = useState(false)
-  const [justAddedStickerId, setJustAddedStickerId] = useState<string | null>(null)
+  const [justAddedStickerId, setJustAddedStickerId] = useState<string | null>(
+    null,
+  )
   const [selectedCatId, setSelectedCatId] = useState<string>(
     STICKER_CATEGORIES[0]?.id ?? '',
   )
@@ -57,7 +69,11 @@ export function ElementFields({
 
   function addSticker(sticker: StickerItem) {
     if (allElements.length >= MAX_ELEMENTS) {
-      alert(`ကတ်တစ်ခုလုံးတွင် stickers/စာတို အများဆုံး ${MAX_ELEMENTS} ခုသာ ထည့်နိုင်ပါသည်`)
+      alert(
+        t('ကတ်တစ်ခုလုံးတွင် stickers/စာတို အများဆုံး {0} ခုသာ ထည့်နိုင်ပါသည်', [
+          MAX_ELEMENTS,
+        ]),
+      )
       return
     }
 
@@ -73,11 +89,17 @@ export function ElementFields({
       fontFamily: 'handwriting',
       bg: 'transparent',
       frame: {
-        x: Math.min(85, Math.max(15, 50 + (pageElements.length % 2 === 0 ? offset : -offset))),
-        y: Math.min(85, Math.max(15, 50 + (pageElements.length % 3 === 0 ? -offset : offset))),
+        x: Math.min(
+          85,
+          Math.max(15, 50 + (pageElements.length % 2 === 0 ? offset : -offset)),
+        ),
+        y: Math.min(
+          85,
+          Math.max(15, 50 + (pageElements.length % 3 === 0 ? -offset : offset)),
+        ),
         width: 22,
         ratio: 1,
-        rotation: (pageElements.length % 4 - 2) * 3,
+        rotation: ((pageElements.length % 4) - 2) * 3,
         opacity: 1,
       },
     }
@@ -91,7 +113,11 @@ export function ElementFields({
 
   function addTextBox() {
     if (allElements.length >= MAX_ELEMENTS) {
-      alert(`ကတ်တစ်ခုလုံးတွင် stickers/စာတို အများဆုံး ${MAX_ELEMENTS} ခုသာ ထည့်နိုင်ပါသည်`)
+      alert(
+        t('ကတ်တစ်ခုလုံးတွင် stickers/စာတို အများဆုံး {0} ခုသာ ထည့်နိုင်ပါသည်', [
+          MAX_ELEMENTS,
+        ]),
+      )
       return
     }
 
@@ -101,13 +127,19 @@ export function ElementFields({
       pageId,
       shape: 'text',
       color: '#334155',
-      text: 'ချစ်ခြင်းများစွာဖြင့်',
+      text: t('ချစ်ခြင်းများစွာဖြင့်'),
       fontSize: 16,
       fontFamily: 'handwriting',
       bg: 'sticky-yellow',
       frame: {
-        x: Math.min(85, Math.max(15, 50 + (pageElements.length % 2 === 0 ? offset : -offset))),
-        y: Math.min(85, Math.max(15, 50 + (pageElements.length % 3 === 0 ? -offset : offset))),
+        x: Math.min(
+          85,
+          Math.max(15, 50 + (pageElements.length % 2 === 0 ? offset : -offset)),
+        ),
+        y: Math.min(
+          85,
+          Math.max(15, 50 + (pageElements.length % 3 === 0 ? -offset : offset)),
+        ),
         width: 38,
         ratio: 0.38,
         rotation: -3,
@@ -123,9 +155,7 @@ export function ElementFields({
   }
 
   function updateSelected(
-    changes:
-      | Partial<CardElement>
-      | { frame: Partial<CardElement['frame']> },
+    changes: Partial<CardElement> | { frame: Partial<CardElement['frame']> },
   ) {
     if (!selectedElement) return
     const nextElements = allElements.map((el) => {
@@ -208,10 +238,12 @@ export function ElementFields({
       <div className="elements-section-header">
         <div>
           <h3 className="elements-section-title">
-            အလှဆင် Stickers နှင့် စာတိုများ
+            {t('အလှဆင် Stickers နှင့် စာတိုများ')}
           </h3>
         </div>
-        <span className="elements-count-badge">{pageElements.length} ခု</span>
+        <span className="elements-count-badge">
+          {pageElements.length} {t('ခု')}
+        </span>
       </div>
 
       {/* Clean compact trigger buttons */}
@@ -221,16 +253,16 @@ export function ElementFields({
           className="button primary sticker-picker-launch-btn"
           onClick={() => setStickerModalOpen(true)}
         >
-          <span>Stickers ရွေးမယ်</span>
+          <span>{t('Stickers ရွေးမယ်')}</span>
         </button>
         <button
           type="button"
           className="button ghost add-textbox-launch-btn"
           onClick={addTextBox}
-          title="စာတို (Text Box) ထည့်မယ်"
+          title={t('စာတို (Text Box) ထည့်မယ်')}
         >
           <Type size={14} />
-          <span>စာတို ထည့်မယ်</span>
+          <span>{t('စာတို ထည့်မယ်')}</span>
         </button>
       </div>
 
@@ -239,11 +271,12 @@ export function ElementFields({
         <div
           className="page-elements-list"
           role="region"
-          aria-label="ထည့်ထားသော အလွှာများ"
+          aria-label={t('ထည့်ထားသော အလွှာများ')}
         >
           <div className="elements-list-header">
             <span className="elements-list-caption">
-              ထည့်ထားသည့် အလွှာများ (Layers - {pageElements.length}):
+              {t('ထည့်ထားသည့် အလွှာများ (Layers -')}
+              {pageElements.length}):
             </span>
           </div>
           <div className="elements-layers-stack">
@@ -277,13 +310,20 @@ export function ElementFields({
                       <div className="layer-item-info">
                         <span className="layer-item-title">
                           {isSticker
-                            ? (el.text || 'Sticker')
+                            ? el.text || 'Sticker'
                             : isText
-                              ? (el.text ? `"${el.text.slice(0, 16)}${el.text.length > 16 ? '...' : ''}"` : 'Text Box')
-                              : (def?.label ?? 'ပစ္စည်း')}
+                              ? el.text
+                                ? `"${el.text.slice(0, 16)}${el.text.length > 16 ? '...' : ''}"`
+                                : 'Text Box'
+                              : (def?.label ?? t('ပစ္စည်း'))}
                         </span>
                         <span className="layer-item-sub">
-                          {isSticker ? 'Sticker' : isText ? 'Text Box' : 'Shape'} • Layer {originalIndex + 1}
+                          {isSticker
+                            ? 'Sticker'
+                            : isText
+                              ? 'Text Box'
+                              : 'Shape'}{' '}
+                          • Layer {originalIndex + 1}
                         </span>
                       </div>
                     </div>
@@ -297,8 +337,8 @@ export function ElementFields({
                         className="layer-arrow-btn"
                         disabled={isTop}
                         onClick={() => moveLayer(el.id, 'up')}
-                        title="အပေါ်သို့ (ရှေ့သို့)"
-                        aria-label="အပေါ်သို့"
+                        title={t('အပေါ်သို့ (ရှေ့သို့)')}
+                        aria-label={t('အပေါ်သို့')}
                       >
                         <ChevronUp size={13} />
                       </button>
@@ -307,8 +347,8 @@ export function ElementFields({
                         className="layer-arrow-btn"
                         disabled={isBottom}
                         onClick={() => moveLayer(el.id, 'down')}
-                        title="အောက်သို့ (နောက်သို့)"
-                        aria-label="အောက်သို့"
+                        title={t('အောက်သို့ (နောက်သို့)')}
+                        aria-label={t('အောက်သို့')}
                       >
                         <ChevronDown size={13} />
                       </button>
@@ -325,7 +365,8 @@ export function ElementFields({
         <div className="element-inspector-card">
           <div className="element-inspector-header">
             <div className="inspector-title-group">
-              {selectedElement.shape === 'sticker' && selectedElement.stickerSrc ? (
+              {selectedElement.shape === 'sticker' &&
+              selectedElement.stickerSrc ? (
                 <img
                   src={selectedElement.stickerSrc}
                   alt="Selected"
@@ -340,7 +381,10 @@ export function ElementFields({
                 <span className="inspector-icon">📝</span>
               ) : (
                 <span className="inspector-icon">
-                  {ELEMENT_SHAPES.find((s) => s.id === selectedElement.shape)?.icon}
+                  {
+                    ELEMENT_SHAPES.find((s) => s.id === selectedElement.shape)
+                      ?.icon
+                  }
                 </span>
               )}
               <strong>
@@ -355,8 +399,8 @@ export function ElementFields({
               <button
                 type="button"
                 className="icon-button"
-                title="အပေါ်သို့ (ရှေ့သို့)"
-                aria-label="အပေါ်သို့"
+                title={t('အပေါ်သို့ (ရှေ့သို့)')}
+                aria-label={t('အပေါ်သို့')}
                 disabled={selectedIndexInPage === pageElements.length - 1}
                 onClick={() => moveLayer(selectedElement.id, 'up')}
               >
@@ -365,8 +409,8 @@ export function ElementFields({
               <button
                 type="button"
                 className="icon-button"
-                title="အောက်သို့ (နောက်သို့)"
-                aria-label="အောက်သို့"
+                title={t('အောက်သို့ (နောက်သို့)')}
+                aria-label={t('အောက်သို့')}
                 disabled={selectedIndexInPage === 0}
                 onClick={() => moveLayer(selectedElement.id, 'down')}
               >
@@ -375,7 +419,7 @@ export function ElementFields({
               <button
                 type="button"
                 className="icon-button"
-                title="မိတ္တူပွားမယ်"
+                title={t('မိတ္တူပွားမယ်')}
                 onClick={duplicateSelected}
               >
                 <Copy size={14} />
@@ -383,7 +427,7 @@ export function ElementFields({
               <button
                 type="button"
                 className="icon-button danger"
-                title="ဖျက်မယ်"
+                title={t('ဖျက်မယ်')}
                 onClick={deleteSelected}
               >
                 <Trash2 size={14} />
@@ -395,18 +439,21 @@ export function ElementFields({
             {selectedElement.shape === 'text' && (
               <>
                 <div className="control-row">
-                  <span className="control-label">စာသား (Text)</span>
+                  <span className="control-label">{t('စာသား (Text)')}</span>
                   <textarea
                     rows={2}
                     maxLength={200}
-                    placeholder="ဒီနေရာမှာ စာတို ရေးပါ..."
+                    placeholder={t('ဒီနေရာမှာ စာတို ရေးပါ...')}
                     value={selectedElement.text ?? ''}
                     onChange={(e) => updateSelected({ text: e.target.value })}
                   />
                 </div>
 
                 <div className="control-row">
-                  <label className="control-label" htmlFor="textbox-font-select">
+                  <label
+                    className="control-label"
+                    htmlFor="textbox-font-select"
+                  >
                     Font
                   </label>
                   <select
@@ -419,7 +466,7 @@ export function ElementFields({
                       })
                     }
                   >
-                    <optgroup label="အခြေခံ Fonts (Standard)">
+                    <optgroup label={t('အခြေခံ Fonts (Standard)')}>
                       {standardFonts.map((f) => (
                         <option key={f.id} value={f.id}>
                           {f.label}
@@ -427,7 +474,11 @@ export function ElementFields({
                       ))}
                     </optgroup>
                     {customFonts.length > 0 && (
-                      <optgroup label={`ထည့်ထားသော မြန်မာ Fonts (${customFonts.length})`}>
+                      <optgroup
+                        label={t('ထည့်ထားသော မြန်မာ Fonts ({0})', [
+                          customFonts.length,
+                        ])}
+                      >
                         {customFonts.map((f) => (
                           <option key={f.id} value={f.id}>
                             {f.label}
@@ -440,7 +491,7 @@ export function ElementFields({
 
                 <div className="control-row">
                   <span className="control-label">
-                    နောက်ခံအရောင် (Background)
+                    {t('နောက်ခံအရောင် (Background)')}
                   </span>
                   <div className="color-swatches-row">
                     {TEXT_BACKGROUNDS.map((bg) => (
@@ -467,7 +518,7 @@ export function ElementFields({
                 </div>
 
                 <div className="control-row">
-                  <span className="control-label">စာလုံးအရောင်</span>
+                  <span className="control-label">{t('စာလုံးအရောင်')}</span>
                   <div className="color-swatches-row">
                     {COLOR_PALETTE.map((c) => (
                       <button
@@ -476,7 +527,9 @@ export function ElementFields({
                         className={`color-swatch-btn ${selectedElement.color === c.id ? 'active' : ''}`}
                         style={{
                           backgroundColor:
-                            c.id === 'theme' ? 'var(--card-accent, #7c3aed)' : c.hex,
+                            c.id === 'theme'
+                              ? 'var(--card-accent, #7c3aed)'
+                              : c.hex,
                         }}
                         title={c.label}
                         onClick={() => updateSelected({ color: c.id })}
@@ -487,7 +540,8 @@ export function ElementFields({
 
                 <div className="control-row">
                   <span className="control-label">
-                    စာလုံးအရွယ်အစား ({selectedElement.fontSize ?? 16}px)
+                    {t('စာလုံးအရွယ်အစား (')}
+                    {selectedElement.fontSize ?? 16}px)
                   </span>
                   <input
                     type="range"
@@ -505,7 +559,8 @@ export function ElementFields({
             {/* Size Slider */}
             <div className="control-row">
               <span className="control-label">
-                အရွယ်အစား ({Math.round(selectedElement.frame.width)}%)
+                {t('အရွယ်အစား (')}
+                {Math.round(selectedElement.frame.width)}%)
               </span>
               <input
                 type="range"
@@ -523,7 +578,8 @@ export function ElementFields({
             {/* Position X / Y Controls */}
             <div className="control-row">
               <span className="control-label">
-                ဘယ် / ညာ နေရာ (X: {Math.round(selectedElement.frame.x)}%)
+                {t('ဘယ် / ညာ နေရာ (X:')}
+                {Math.round(selectedElement.frame.x)}%)
               </span>
               <input
                 type="range"
@@ -540,7 +596,8 @@ export function ElementFields({
 
             <div className="control-row">
               <span className="control-label">
-                အထက် / အောက် နေရာ (Y: {Math.round(selectedElement.frame.y)}%)
+                {t('အထက် / အောက် နေရာ (Y:')}
+                {Math.round(selectedElement.frame.y)}%)
               </span>
               <input
                 type="range"
@@ -556,7 +613,7 @@ export function ElementFields({
             </div>
 
             <div className="control-row">
-              <span className="control-label">အလယ်တည့်တည့် ထားမယ်</span>
+              <span className="control-label">{t('အလယ်တည့်တည့် ထားမယ်')}</span>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button
                   type="button"
@@ -564,7 +621,7 @@ export function ElementFields({
                   style={{ flex: 1, padding: '4px 10px', fontSize: '12px' }}
                   onClick={() => updateSelected({ frame: { x: 50 } })}
                 >
-                  အလျား အလယ်
+                  {t('အလျား အလယ်')}
                 </button>
                 <button
                   type="button"
@@ -572,7 +629,7 @@ export function ElementFields({
                   style={{ flex: 1, padding: '4px 10px', fontSize: '12px' }}
                   onClick={() => updateSelected({ frame: { y: 50 } })}
                 >
-                  ဒေါင်လိုက် အလယ်
+                  {t('ဒေါင်လိုက် အလယ်')}
                 </button>
               </div>
             </div>
@@ -580,7 +637,8 @@ export function ElementFields({
             {/* Rotation Controls */}
             <div className="control-row">
               <span className="control-label">
-                စောင်းခြင်း ({Math.round(selectedElement.frame.rotation)}°)
+                {t('စောင်းခြင်း (')}
+                {Math.round(selectedElement.frame.rotation)}°)
               </span>
               <div className="rotation-quick-buttons">
                 {[-15, 0, 15, 45].map((angle) => (
@@ -594,7 +652,7 @@ export function ElementFields({
                     }
                   >
                     {angle === 0
-                      ? 'တည့်တည့်'
+                      ? t('တည့်တည့်')
                       : `${angle > 0 ? '+' : ''}${angle}°`}
                   </button>
                 ))}
@@ -604,7 +662,8 @@ export function ElementFields({
             {/* Opacity Slider */}
             <div className="control-row">
               <span className="control-label">
-                ကြည်လင်မှု ({Math.round(selectedElement.frame.opacity * 100)}%)
+                {t('ကြည်လင်မှု (')}
+                {Math.round(selectedElement.frame.opacity * 100)}%)
               </span>
               <input
                 type="range"
@@ -636,16 +695,19 @@ export function ElementFields({
             <div className="stickers-library-header">
               <div className="stickers-library-titles">
                 <h3>
-                  <Sparkles size={18} /> Stickers & တံဆိပ်ခေါင်းများ (၂၁၀ ပုံ)
+                  <Sparkles size={18} />{' '}
+                  {t('Stickers & တံဆိပ်ခေါင်းများ (၂၁၀ ပုံ)')}
                 </h3>
                 <p>
-                  ကြိုက်နှစ်သက်ရာ စတစ်ကာကို နှိပ်လိုက်ရုံဖြင့် ကတ်ပေါ်သို့ ချက်ချင်း ရောက်ရှိပါမည်
+                  {t(
+                    'ကြိုက်နှစ်သက်ရာ စတစ်ကာကို နှိပ်လိုက်ရုံဖြင့် ကတ်ပေါ်သို့ ချက်ချင်း ရောက်ရှိပါမည်',
+                  )}
                 </p>
               </div>
               <button
                 type="button"
                 className="icon-button"
-                aria-label="ပိတ်မယ်"
+                aria-label={t('ပိတ်မယ်')}
                 onClick={() => setStickerModalOpen(false)}
               >
                 <X size={18} />
@@ -656,7 +718,7 @@ export function ElementFields({
             <div
               className="stickers-category-pill-bar"
               role="tablist"
-              aria-label="Stickers အမျိုးအစားများ"
+              aria-label={t('Stickers အမျိုးအစားများ')}
             >
               {STICKER_CATEGORIES.map((cat) => (
                 <button
@@ -685,19 +747,24 @@ export function ElementFields({
                     key={stk.id}
                     type="button"
                     className={`sticker-library-card ${isJustAdded ? 'is-added' : ''}`}
-                    title={`${stk.name} ထည့်မယ်`}
+                    title={t('{0} ထည့်မယ်', [stk.name])}
                     onClick={() => {
                       addSticker(stk)
                       setJustAddedStickerId(stk.id)
                       setTimeout(() => {
-                        setJustAddedStickerId((prev) => (prev === stk.id ? null : prev))
+                        setJustAddedStickerId((prev) =>
+                          prev === stk.id ? null : prev,
+                        )
                       }, 1200)
                     }}
                   >
                     <div className="sticker-img-box">
                       <img src={stk.src} alt={stk.name} loading="lazy" />
                       {isJustAdded && (
-                        <div className="sticker-added-overlay" aria-label="Added">
+                        <div
+                          className="sticker-added-overlay"
+                          aria-label="Added"
+                        >
                           <Check size={28} strokeWidth={3} />
                         </div>
                       )}
@@ -711,7 +778,7 @@ export function ElementFields({
             <div className="stickers-library-footer">
               <div className="stickers-toast-area">
                 <span className="stickers-help-note">
-                  💡 စတစ်ကာများကို တစ်ခုထက်မက ဆက်လက်ရွေးချယ်နိုင်ပါသည်။
+                  {t('💡 စတစ်ကာများကို တစ်ခုထက်မက ဆက်လက်ရွေးချယ်နိုင်ပါသည်။')}
                 </span>
               </div>
               <button

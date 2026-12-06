@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n/locale.ts'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { PublishCard } from '../publishing/PublishCard'
 import {
@@ -7,12 +8,14 @@ import {
 import { Link, useLocation } from 'react-router-dom'
 import {
   Check,
+  Cloud,
   Download,
   Eye,
   FileImage,
   FileJson,
   FolderKanban,
   LayoutTemplate,
+  MoreHorizontal,
   Pencil,
   Printer,
   Redo2,
@@ -57,7 +60,8 @@ export function EditorToolbar({
       shareDialog.current?.showModal()
     }
     window.addEventListener('open-share-dialog', handleOpenShare)
-    return () => window.removeEventListener('open-share-dialog', handleOpenShare)
+    return () =>
+      window.removeEventListener('open-share-dialog', handleOpenShare)
   }, [])
 
   const handleExplicitSave = useCallback(() => {
@@ -79,7 +83,7 @@ export function EditorToolbar({
       w.importBackup(importedName, card)
       exportDialog.current?.close()
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Backup ဖိုင်ဖတ်မရပါ')
+      alert(err instanceof Error ? err.message : t('Backup ဖိုင်ဖတ်မရပါ'))
     } finally {
       e.target.value = ''
     }
@@ -91,7 +95,7 @@ export function EditorToolbar({
       const coverPageId = w.project.card.pages[0]?.id
       await downloadCardImage(w.project.card, coverPageId, w.project.name)
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'ပုံထုတ်ယူမှု မအောင်မြင်ပါ')
+      alert(err instanceof Error ? err.message : t('ပုံထုတ်ယူမှု မအောင်မြင်ပါ'))
     } finally {
       setExportingImage(false)
     }
@@ -100,7 +104,6 @@ export function EditorToolbar({
   const handlePrint = () => {
     printCard()
   }
-
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -140,12 +143,12 @@ export function EditorToolbar({
 
   return (
     <header className="atelier-bar">
-      <Link to="/" className="atelier-brand" aria-label="အမှတ်တရ - AhMatTaYa">
-        <img
-          src="/logo.png"
-          alt="အမှတ်တရ"
-          className="atelier-logo-img"
-        />
+      <Link
+        to="/"
+        className="atelier-brand"
+        aria-label={t('အမှတ်တရ - AhMatTaYa')}
+      >
+        <img src="/logo.png" alt={t('အမှတ်တရ')} className="atelier-logo-img" />
       </Link>
 
       <div
@@ -154,7 +157,7 @@ export function EditorToolbar({
       >
         <input
           className="atelier-name"
-          aria-label="ကတ်အမည်"
+          aria-label={t('ကတ်အမည်')}
           maxLength={100}
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -169,21 +172,31 @@ export function EditorToolbar({
         <Pencil size={11} className="name-hint" aria-hidden="true" />
       </div>
 
-      <div className="save-control-group" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div
+        className="save-control-group"
+        style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+      >
         <button
           type="button"
           className={`button save-action-btn ${savedFlash ? 'is-saved' : 'ghost'}`}
           onClick={handleExplicitSave}
-          title="လက်ရှိ ပြင်ဆင်ချက်များကို သိမ်းဆည်းမယ် (Ctrl+S / Cmd+S)"
-          style={{ padding: '6px 12px', fontSize: '12px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+          aria-label={savedFlash ? t('သိမ်းပြီးပါပြီ') : t('သိမ်းမယ်')}
+          title={t('လက်ရှိ ပြင်ဆင်ချက်များကို သိမ်းဆည်းမယ် (Ctrl+S / Cmd+S)')}
+          style={{
+            padding: '6px 12px',
+            fontSize: '12px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+          }}
         >
           {savedFlash ? (
             <>
-              <Check size={14} /> <span>သိမ်းပြီးပါပြီ ✓</span>
+              <Check size={14} /> <span>{t('သိမ်းပြီးပါပြီ ✓')}</span>
             </>
           ) : (
             <>
-              <Save size={14} /> <span>သိမ်းမယ်</span>
+              <Save size={14} /> <span>{t('သိမ်းမယ်')}</span>
             </>
           )}
         </button>
@@ -194,9 +207,9 @@ export function EditorToolbar({
               <Check size={13} /> <span>auto-saved</span>
             </>
           ) : w.saveStatus === 'idle' ? (
-            <span>သိမ်းဆည်းထားပါသည်</span>
+            <span>{t('သိမ်းဆည်းထားပါသည်')}</span>
           ) : (
-            <span>မသိမ်းရသေးပါ</span>
+            <span>{t('မသိမ်းရသေးပါ')}</span>
           )}
         </span>
       </div>
@@ -227,33 +240,42 @@ export function EditorToolbar({
       <div className="bar-actions">
         <Link
           to="/templates"
-          className={`bar-link ${location.pathname === '/templates' ? 'active' : ''}`}
-          title="နမူနာများ"
+          className={`bar-link compact-overflow-action ${location.pathname === '/templates' ? 'active' : ''}`}
+          title={t('နမူနာများ')}
         >
           <LayoutTemplate size={16} />
-          <span>နမူနာ</span>
+          <span>{t('နမူနာ')}</span>
         </Link>
         <Link
           to="/projects"
-          className={`bar-link ${location.pathname === '/projects' ? 'active' : ''}`}
-          title="ကတ်များ"
+          className={`bar-link compact-overflow-action ${location.pathname === '/projects' ? 'active' : ''}`}
+          title={t('ကတ်များ')}
         >
           <FolderKanban size={16} />
-          <span>ကတ်များ</span>
+          <span>{t('ကတ်များ')}</span>
         </Link>
         <button
           type="button"
-          className="button ghost bar-link"
+          className="button ghost bar-link compact-overflow-action"
           onClick={() => exportDialog.current?.showModal()}
-          title="ဖိုင်သိမ်း/ထုတ်ယူရန် (Export & Backup)"
-          style={{ padding: '7px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+          title={t('ဖိုင်သိမ်း/ထုတ်ယူရန် (Export & Backup)')}
+          style={{
+            padding: '7px 12px',
+            fontSize: 12,
+            alignItems: 'center',
+            gap: '6px',
+          }}
         >
           <Download size={14} />
-          <span>ထုတ်ယူရန်</span>
+          <span>{t('ထုတ်ယူရန်')}</span>
         </button>
-        <Link className="button ghost bar-link" to="/preview">
+        <Link
+          className="button ghost bar-link"
+          to="/preview"
+          aria-label={t('နမူနာကြည့်မယ်')}
+        >
           <Eye size={16} />
-          <span>ကြည့်မယ်</span>
+          <span>{t('ကြည့်မယ်')}</span>
         </Link>
         <button
           className="button primary"
@@ -264,8 +286,49 @@ export function EditorToolbar({
           }}
         >
           <Share2 size={15} />
-          <span>မျှဝေရန်</span>
+          <span>{t('မျှဝေရန်')}</span>
         </button>
+        <details
+          className="compact-toolbar-menu"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.currentTarget.open = false
+              event.currentTarget.querySelector('summary')?.focus()
+            }
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              event.currentTarget.open = false
+          }}
+        >
+          <summary aria-label={t('နောက်ထပ် tools')}>
+            <MoreHorizontal size={20} />
+          </summary>
+          <div
+            className="compact-toolbar-menu-items"
+            onClick={(event) => {
+              if ((event.target as HTMLElement).closest('a, button')) {
+                event.currentTarget.closest('details')?.removeAttribute('open')
+              }
+            }}
+          >
+            <button type="button" onClick={() => cloudSyncRef.current?.open()}>
+              <Cloud size={16} /> {t('Sign In လုပ်ရန်')}
+            </button>
+            <Link to="/templates">
+              <LayoutTemplate size={16} /> {t('နမူနာများ')}
+            </Link>
+            <Link to="/projects">
+              <FolderKanban size={16} /> {t('ကတ်များ')}
+            </Link>
+            <button
+              type="button"
+              onClick={() => exportDialog.current?.showModal()}
+            >
+              <Download size={16} /> {t('Export လုပ်ရန်')}
+            </button>
+          </div>
+        </details>
       </div>
 
       <dialog
@@ -277,14 +340,16 @@ export function EditorToolbar({
           <h2 id="export-heading">Export & Backup</h2>
           <button
             className="icon-button"
-            aria-label="ပိတ်မယ်"
+            aria-label={t('ပိတ်မယ်')}
             onClick={() => exportDialog.current?.close()}
           >
             <X size={16} />
           </button>
         </div>
         <p className="share-dialog-desc">
-          ကတ်ကို Copy အနေနဲ့ သိမ်းဆည်းနိုင်သလို၊ ပုံ (PNG) သို့မဟုတ် Print/PDF အဖြစ် အလွယ်တကူ ထုတ်ယူနိုင်ပါသည်။
+          {t(
+            'ကတ်ကို Copy အနေနဲ့ သိမ်းဆည်းနိုင်သလို၊ ပုံ (PNG) သို့မဟုတ် Print/PDF အဖြစ် အလွယ်တကူ ထုတ်ယူနိုင်ပါသည်။',
+          )}
         </p>
 
         <div className="export-options-grid">
@@ -294,7 +359,11 @@ export function EditorToolbar({
             </div>
             <div className="export-option-info">
               <h3>JSON Project Backup</h3>
-              <p>ကတ်တစ်ခုလုံးရဲ့ စာ၊ ဓာတ်ပုံ၊ အစီအစဉ်အားလုံးကို ဖိုင်အဖြစ် သိမ်းပြီး အခြား browser/device မှာ ပြန်ဖွင့်နိုင်ပါသည်။</p>
+              <p>
+                {t(
+                  'ကတ်တစ်ခုလုံးရဲ့ စာ၊ ဓာတ်ပုံ၊ အစီအစဉ်အားလုံးကို ဖိုင်အဖြစ် သိမ်းပြီး အခြား browser/device မှာ ပြန်ဖွင့်နိုင်ပါသည်။',
+                )}
+              </p>
               <div className="export-option-actions">
                 <button
                   type="button"
@@ -321,8 +390,12 @@ export function EditorToolbar({
               <FileImage size={24} />
             </div>
             <div className="export-option-info">
-              <h3>Cover ဓာတ်ပုံ (PNG) ထုတ်ယူမယ်</h3>
-              <p>ကတ်၏ မျက်နှာဖုံးစာမျက်နှာကို Social Media (Facebook/Instagram/Viber) ပေါ် တင်နိုင်မည့် အရည်အသွေးမြင့် ဓာတ်ပုံအဖြစ် ထုတ်ယူမည်။</p>
+              <h3>{t('Cover ဓာတ်ပုံ (PNG) ထုတ်ယူမယ်')}</h3>
+              <p>
+                {t(
+                  'ကတ်၏ မျက်နှာဖုံးစာမျက်နှာကို Social Media (Facebook/Instagram/Viber) ပေါ် တင်နိုင်မည့် အရည်အသွေးမြင့် ဓာတ်ပုံအဖြစ် ထုတ်ယူမည်။',
+                )}
+              </p>
               <div className="export-option-actions">
                 <button
                   type="button"
@@ -331,7 +404,9 @@ export function EditorToolbar({
                   onClick={handleExportImage}
                 >
                   <FileImage size={14} />
-                  {exportingImage ? 'ပုံထုတ်လုပ်နေပါသည်...' : 'PNG ဓာတ်ပုံ ထုတ်ယူမယ်'}
+                  {exportingImage
+                    ? t('ပုံထုတ်လုပ်နေပါသည်...')
+                    : t('PNG ဓာတ်ပုံ ထုတ်ယူမယ်')}
                 </button>
               </div>
             </div>
@@ -342,8 +417,12 @@ export function EditorToolbar({
               <Printer size={24} />
             </div>
             <div className="export-option-info">
-              <h3>Print & PDF ထုတ်ယူမယ်</h3>
-              <p>ကတ်စာမျက်နှာများကို စာရွက်ပေါ် print ထုတ်ရန် သို့မဟုတ် PDF အဖြစ် Save ရန် browser print dialogue ကို ဖွင့်ပေးမည်။</p>
+              <h3>{t('Print & PDF ထုတ်ယူမယ်')}</h3>
+              <p>
+                {t(
+                  'ကတ်စာမျက်နှာများကို စာရွက်ပေါ် print ထုတ်ရန် သို့မဟုတ် PDF အဖြစ် Save ရန် browser print dialogue ကို ဖွင့်ပေးမည်။',
+                )}
+              </p>
               <div className="export-option-actions">
                 <button
                   type="button"
@@ -367,27 +446,29 @@ export function EditorToolbar({
         aria-labelledby="share-heading"
       >
         <div className="share-dialog-header">
-          <h2 id="share-heading">မျှဝေရန်</h2>
+          <h2 id="share-heading">{t('မျှဝေရန်')}</h2>
           <button
             className="icon-button"
-            aria-label="ပိတ်မယ်"
+            aria-label={t('ပိတ်မယ်')}
             onClick={() => shareDialog.current?.close()}
           >
             <X size={16} />
           </button>
         </div>
         <p className="share-dialog-desc">
-          ကတ်လက်ခံသူဆီ ပေးပို့ရန် Receiver Link နှင့် QR Code ကို ရယူပါ။
+          {t('ကတ်လက်ခံသူဆီ ပေးပို့ရန် Receiver Link နှင့် QR Code ကို ရယူပါ။')}
         </p>
         {(w.saveStatus === 'error' || w.saveStatus === 'blocked') && (
           <p role="alert" className="music-error">
-            Save မလုပ်ရသေးပါ။ Editor မှာပြန်စစ်ပေးပါ။
+            {t('Save မလုပ်ရသေးပါ။ Editor မှာပြန်စစ်ပေးပါ။')}
           </p>
         )}
         {shareOpened && (
           <PublishCard
             workspace={w}
-            publishBlocked={w.saveStatus === 'blocked' || w.saveStatus === 'error'}
+            publishBlocked={
+              w.saveStatus === 'blocked' || w.saveStatus === 'error'
+            }
           />
         )}
       </dialog>

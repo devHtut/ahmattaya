@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale.ts'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import type { MusicConfig } from '../models/music'
 import type { PlayableTrack } from './useMusicTrack'
@@ -39,7 +40,7 @@ export function MusicPlayer({
         controls
         preload="none"
         loop={music.loop}
-        aria-label={`${track.title} နားထောင်မယ်`}
+        aria-label={t('{0} နားထောင်မယ်', [track.title])}
         onError={() => setFailed(true)}
         onCanPlay={() => setFailed(false)}
         onVolumeChange={(e) => {
@@ -49,8 +50,9 @@ export function MusicPlayer({
       />
       {failed && (
         <p role="alert" className="music-error">
-          သီချင်း ဖွင့်မရပါ။ Play ကို ထပ်နှိပ်ကြည့်ပါ။ မရသေးရင် ဖန်တီးသူဘက်မှာ
-          သီချင်းဖိုင် ပြန်ရွေးပေးပါ။
+          {t(
+            'သီချင်း ဖွင့်မရပါ။ Play ကို ထပ်နှိပ်ကြည့်ပါ။ မရသေးရင် ဖန်တီးသူဘက်မှာ သီချင်းဖိုင် ပြန်ရွေးပေးပါ။',
+          )}
         </p>
       )}
     </div>

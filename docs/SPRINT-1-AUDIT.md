@@ -1,7 +1,7 @@
 # AhMatTaYa — Existing Project Audit & Foundation Plan
 
-စစ်ဆေးသည့်နေ့: 2026-10-20 (Asia/Rangoon)  
-Baseline commit: `ef85dc0`  
+စစ်ဆေးသည့်နေ့: 2026-10-20 (Asia/Rangoon)\
+Baseline commit: `ef85dc0`\
 အခြေခံလိုအပ်ချက်: အသုံးပြုသူပေးထားသော Project Development Handover
 
 ## ဆုံးဖြတ်ချက်အကြံပြုချက်

@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { createCake, type CakeRecipe } from '../../../shared/models/cake.ts'
 
 export const cakePresets: {
@@ -9,13 +10,17 @@ export const cakePresets: {
   {
     id: 'vanilla-cloud',
     name: 'Vanilla Cloud',
-    description: 'Vanilla နှစ်ထပ်နဲ့ ပုလဲ cream လေးတွေ',
+    get description() {
+      return t('Vanilla နှစ်ထပ်နဲ့ ပုလဲ cream လေးတွေ')
+    },
     recipe: { ...createCake(), enabled: true },
   },
   {
     id: 'chocolate-joy',
     name: 'Chocolate Joy',
-    description: 'Chocolate တစ်ထပ်နဲ့ berry အလှဆင်',
+    get description() {
+      return t('Chocolate တစ်ထပ်နဲ့ berry အလှဆင်')
+    },
     recipe: {
       strokes: [],
       candles: [],
@@ -30,7 +35,9 @@ export const cakePresets: {
   {
     id: 'strawberry-blush',
     name: 'Strawberry Blush',
-    description: 'Strawberry သုံးထပ်နဲ့ ပန်းရောင် cream',
+    get description() {
+      return t('Strawberry သုံးထပ်နဲ့ ပန်းရောင် cream')
+    },
     recipe: {
       strokes: [],
       candles: [],

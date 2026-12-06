@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n/locale.ts'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CloudDownload, CloudUpload, RefreshCw } from 'lucide-react'
@@ -105,8 +106,7 @@ export function CloudDrafts({
     }
   }
   async function save() {
-    if (busy.current || loading || externalDisabled || mediaIssue)
-      return
+    if (busy.current || loading || externalDisabled || mediaIssue) return
     busy.current = true
     onBusy?.(true)
     setAction('save')
@@ -123,7 +123,9 @@ export function CloudDrafts({
       w.recordCloudSave(project.id, receipt)
       if (alive.current) {
         setFeedback(
-          '✓ တင်လိုက်ချိန်က ကတ်မိတ္တူကို Cloud မှာ သိမ်းပြီးပါပြီ။ ထပ်ပြင်ပြီးရင် ပြန်သိမ်းပေးပါ။',
+          t(
+            '✓ တင်လိုက်ချိန်က ကတ်မိတ္တူကို Cloud မှာ သိမ်းပြီးပါပြီ။ ထပ်ပြင်ပြီးရင် ပြန်သိမ်းပေးပါ။',
+          ),
         )
         const row = {
           id: receipt.projectId,
@@ -173,47 +175,59 @@ export function CloudDrafts({
   const disabled = loading || Boolean(action) || externalDisabled
   const receipt =
     w.project.cloud?.ownerId === ownerId ? w.project.cloud : undefined
-  const activeCardName = w.project.name || 'အမှတ်တရ ကတ်'
+  const activeCardName = w.project.name || t('အမှတ်တရ ကတ်')
   return (
     <div className="cloud-drafts">
       <div className="cloud-backup-card" style={{ marginBottom: '22px' }}>
-        <h3 style={{ fontSize: '15px', fontWeight: 700, margin: '0 0 6px', color: 'var(--ink)' }}>
-          Cloud ပေါ် သိမ်းဆည်းရန်
+        <h3
+          style={{
+            fontSize: '15px',
+            fontWeight: 700,
+            margin: '0 0 6px',
+            color: 'var(--ink)',
+          }}
+        >
+          {t('Cloud ပေါ် သိမ်းဆည်းရန်')}
         </h3>
         {w.hasActiveProject ? (
           <>
-            <p className="field-hint" style={{ margin: '0 0 12px', lineHeight: 1.6 }}>
-              လက်ရှိ ဖွင့်ထားသော ကတ် — <strong>"{activeCardName}"</strong> ကို အခြားဖုန်း/ကွန်ပျူတာများမှ ဆက်လက်ဖွင့်ဖောက်ပြင်ဆင်နိုင်ရန် Cloud ပေါ်သို့ တင်ပေးပါမည်။
+            <p
+              className="field-hint"
+              style={{ margin: '0 0 12px', lineHeight: 1.6 }}
+            >
+              {t('လက်ရှိ ဖွင့်ထားသော ကတ် —')}
+              <strong>"{activeCardName}"</strong>{' '}
+              {t(
+                'ကို အခြားဖုန်း/ကွန်ပျူတာများမှ ဆက်လက်ဖွင့်ဖောက်ပြင်ဆင်နိုင်ရန် Cloud ပေါ်သို့ တင်ပေးပါမည်။',
+              )}
             </p>
             <button
               className="button primary"
               disabled={
-                disabled ||
-                Boolean(mediaIssue) ||
-                w.saveStatus === 'blocked'
+                disabled || Boolean(mediaIssue) || w.saveStatus === 'blocked'
               }
               onClick={() => void save()}
             >
               <CloudUpload size={16} />
               {action === 'save'
-                ? 'Cloud မှာ သိမ်းနေပါတယ်…'
-                : `"${activeCardName}" ကို Cloud မှာ သိမ်းမယ်`}
+                ? t('Cloud မှာ သိမ်းနေပါတယ်…')
+                : t('"{0}" ကို Cloud မှာ သိမ်းမယ်', [activeCardName])}
             </button>
           </>
         ) : (
-          <p className="field-hint">လက်ရှိ ရွေးချယ်ထားသော ကတ် မရှိပါ။</p>
+          <p className="field-hint">{t('လက်ရှိ ရွေးချယ်ထားသော ကတ် မရှိပါ။')}</p>
         )}
       </div>
       {transfer && transfer.total > 0 && (
         <div className="cloud-transfer" role="status">
           <p>
             {transfer.phase === 'upload'
-              ? 'ပုံ/သီချင်း တင်နေပါတယ်'
-              : 'ပုံ/သီချင်း ပြန်ယူနေပါတယ်'}{' '}
+              ? t('ပုံ/သီချင်း တင်နေပါတယ်')
+              : t('ပုံ/သီချင်း ပြန်ယူနေပါတယ်')}{' '}
             · {transfer.completed} / {transfer.total}
           </p>
           <progress
-            aria-label="ပုံ/သီချင်း လွှဲပြောင်းမှု"
+            aria-label={t('ပုံ/သီချင်း လွှဲပြောင်းမှု')}
             value={transfer.completed}
             max={transfer.total}
           />
@@ -221,35 +235,35 @@ export function CloudDrafts({
       )}
       {receipt && (
         <p className="field-hint">
-          နောက်ဆုံး Cloud သိမ်းချိန် ·{' '}
+          {t('နောက်ဆုံး Cloud သိမ်းချိန် ·')}{' '}
           {new Date(receipt.savedAt).toLocaleString()} · v{receipt.revision}
         </p>
       )}
       {mediaIssue && <p className="field-hint">{mediaIssue}</p>}
       {feedback && (
         <p role="status" className="cloud-success">
-          {feedback}
+          {t(feedback ?? '')}
         </p>
       )}
       {error && (
         <p role="alert" className="music-error">
-          {error}
+          {t(error ?? '')}
         </p>
       )}
       <div className="cloud-list-heading">
-        <h4>သိမ်းထားတဲ့ Cloud ကတ်များ</h4>
+        <h4>{t('သိမ်းထားတဲ့ Cloud ကတ်များ')}</h4>
         <button
           className="button secondary"
           disabled={disabled}
           onClick={() => void refresh()}
         >
           <RefreshCw size={14} />
-          ပြန်စစ်မယ်
+          {t('ပြန်စစ်မယ်')}
         </button>
       </div>
-      {loading && <p role="status">Cloud ကတ်တွေကို ရှာနေပါတယ်…</p>}
+      {loading && <p role="status">{t('Cloud ကတ်တွေကို ရှာနေပါတယ်…')}</p>}
       {!loading && !error && !items.length && (
-        <p className="field-hint">Cloud ကတ် မရှိသေးပါ။</p>
+        <p className="field-hint">{t('Cloud ကတ် မရှိသေးပါ။')}</p>
       )}
       <ul className="cloud-draft-list">
         {items.map((row) => (
@@ -264,10 +278,10 @@ export function CloudDrafts({
               className="button secondary"
               disabled={disabled}
               onClick={() => void restore(row.id)}
-              aria-label={`${row.name} ကို Cloud မှ မိတ္တူယူမယ်`}
+              aria-label={t('{0} ကို Cloud မှ မိတ္တူယူမယ်', [row.name])}
             >
               <CloudDownload size={14} />
-              {action === row.id ? 'ပြန်ယူနေပါတယ်…' : 'မိတ္တူယူမယ်'}
+              {action === row.id ? t('ပြန်ယူနေပါတယ်…') : t('မိတ္တူယူမယ်')}
             </button>
           </li>
         ))}
@@ -278,14 +292,13 @@ export function CloudDrafts({
           disabled={disabled}
           onClick={() => void refresh(true)}
         >
-          နောက်ထပ် ကတ်များ
+          {t('နောက်ထပ် ကတ်များ')}
         </button>
       )}
       <p className="field-hint">
-        Cloud မှ ပြန်ယူရင် browser ကတ်အသစ်တစ်ခုအဖြစ် ဖွင့်ပေးပါတယ်။ အဲဒီကတ်ကို
-        Cloud ပြန်သိမ်းရင် မူရင်း Cloud ကတ်ကို update လုပ်ပေးပါတယ်။ လက်ရှိ
-        browser ကတ်တွေကို အစားမထိုးပါ။ Account email ဖြင့် တခြားစက်များတွင်လည်း
-        ဝင်ရောက်ပြီး Cloud ကတ်များကို မိတ္တူယူ၊ ဆက်လက်ပြင်ဆင်နိုင်ပါသည်။
+        {t(
+          'Cloud မှ ပြန်ယူရင် browser ကတ်အသစ်တစ်ခုအဖြစ် ဖွင့်ပေးပါတယ်။ အဲဒီကတ်ကို Cloud ပြန်သိမ်းရင် မူရင်း Cloud ကတ်ကို update လုပ်ပေးပါတယ်။ လက်ရှိ browser ကတ်တွေကို အစားမထိုးပါ။ Account email ဖြင့် တခြားစက်များတွင်လည်း ဝင်ရောက်ပြီး Cloud ကတ်များကို မိတ္တူယူ၊ ဆက်လက်ပြင်ဆင်နိုင်ပါသည်။',
+        )}
       </p>
     </div>
   )

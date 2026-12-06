@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale.ts'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { OpeningConfig } from '../models/opening'
 import { resolveFontFamily } from '../fonts/fonts-catalog'
@@ -78,7 +79,7 @@ export function OpeningInvitation({
     <section
       className={`opening-invitation opening-${opening.style} motion-${opening.animation} phase-${phase}`}
       style={style}
-      aria-label="အဖွင့်ဖိတ်စာ"
+      aria-label={t('အဖွင့်ဖိတ်စာ')}
     >
       {opening.showKicker !== false && kickerText ? (
         <span className="opening-kicker">{kickerText}</span>
@@ -86,9 +87,9 @@ export function OpeningInvitation({
       <p className="opening-recipient">
         {isWedding
           ? receiverName
-            ? `${receiverName} ထံသို့`
-            : 'ဖိတ်ကြားအပ်ပါသော ဧည့်သည်တော် ထံသို့'
-          : `${receiverName || 'ချစ်ရသူလေး'} အတွက်`}
+            ? t('{0} ထံသို့', [receiverName])
+            : t('ဖိတ်ကြားအပ်ပါသော ဧည့်သည်တော် ထံသို့')
+          : t('{0} အတွက်', [receiverName || t('ချစ်ရသူလေး')])}
       </p>
       <div className="opening-art" aria-hidden="true">
         <div className="opening-note">{opening.emoji}</div>
@@ -181,14 +182,14 @@ export function OpeningInvitation({
         )}
       </div>
 
-      <h2 style={titleStyle}>{opening.title || 'သင့်အတွက် အမှတ်တရလေး'}</h2>
+      <h2 style={titleStyle}>{opening.title || t('သင့်အတွက် အမှတ်တရလေး')}</h2>
       <p className="opening-message" style={messageStyle}>
         {opening.message}
       </p>
       <p className="opening-sender">
         {isWedding
-          ? `လေးစားစွာဖြင့် · ${senderName || 'ဖိတ်ကြားသူများ'}`
-          : `ချစ်ခြင်းများစွာဖြင့် · ${senderName || 'သင့်အမည်'}`}
+          ? t('လေးစားစွာဖြင့် · {0}', [senderName || t('ဖိတ်ကြားသူများ')])
+          : t('ချစ်ခြင်းများစွာဖြင့် · {0}', [senderName || t('သင့်အမည်')])}
       </p>
       <button
         className="opening-button"
@@ -197,8 +198,8 @@ export function OpeningInvitation({
         onClick={open}
       >
         {phase === 'opening'
-          ? 'ဖွင့်နေပါတယ်…'
-          : opening.buttonText.trim() || 'ဖွင့်ကြည့်မယ်'}
+          ? t('ဖွင့်နေပါတယ်…')
+          : opening.buttonText.trim() || t('ဖွင့်ကြည့်မယ်')}
       </button>
       {withMusic && (
         <label className="opening-music-note">
@@ -207,7 +208,7 @@ export function OpeningInvitation({
             checked={musicEnabled}
             onChange={(e) => onMusicToggle?.(e.target.checked)}
           />{' '}
-          ♫ သံစဉ်ပါ ဖွင့်မယ်
+          {t('♫ သံစဉ်ပါ ဖွင့်မယ်')}
         </label>
       )}
     </section>

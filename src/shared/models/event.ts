@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale.ts'
 import { z } from 'zod'
 
 export const weddingEventSchema = z.object({
@@ -75,13 +76,13 @@ export type CardEvent = z.infer<typeof eventSchema>
 
 export function createWeddingEvent(): WeddingEvent {
   return {
-    date: '၂၀၂၆ ခုနှစ်၊ နိုဝင်ဘာလ ၂၈ ရက်',
-    time: 'နံနက် ၉:၀၀ နာရီ မှ ၁၁:၀၀ နာရီထိ',
-    venue: 'သုဝဏ္ဏဘူမိ Event Park',
-    location: 'ရန်ကုန်မြို့',
+    date: t('၂၀၂၆ ခုနှစ်၊ နိုဝင်ဘာလ ၂၈ ရက်'),
+    time: t('နံနက် ၉:၀၀ နာရီ မှ ၁၁:၀၀ နာရီထိ'),
+    venue: t('သုဝဏ္ဏဘူမိ Event Park'),
+    location: t('ရန်ကုန်မြို့'),
     mapUrl: 'https://maps.google.com',
-    rsvpDeadline: 'နိုဝင်ဘာလ ၂၀ ရက်မတိုင်မီ',
-    rsvpPhone: '၀၉-၁၂၃၄၅၆၇၈၉',
+    rsvpDeadline: t('နိုဝင်ဘာလ ၂၀ ရက်မတိုင်မီ'),
+    rsvpPhone: t('၀၉-၁၂၃၄၅၆၇၈၉'),
     rsvpEnabled: true,
   }
 }
@@ -90,20 +91,21 @@ export function createAnniversaryEvent(): AnniversaryEvent {
   return {
     enabled: true,
     yearsCount: 1,
-    date: '၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ',
+    date: t('၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ'),
     timeline: [
       {
         id: 't-1',
-        year: 'စတင်ဆုံတွေ့ချိန်',
-        title: 'ပထမဆုံး တွေ့ဆုံခြင်း',
-        description: 'မိုးရေထဲမှာ ထီးလေးတစ်လက်နဲ့ စတင်ဆုံတွေ့ခဲ့ကြတယ်…',
+        year: t('စတင်ဆုံတွေ့ချိန်'),
+        title: t('ပထမဆုံး တွေ့ဆုံခြင်း'),
+        description: t('မိုးရေထဲမှာ ထီးလေးတစ်လက်နဲ့ စတင်ဆုံတွေ့ခဲ့ကြတယ်…'),
       },
       {
         id: 't-2',
-        year: '၁ နှစ်ပြည့်',
-        title: 'လက်တွဲခရီး ၁ နှစ်ပြည့်',
-        description:
+        year: t('၁ နှစ်ပြည့်'),
+        title: t('လက်တွဲခရီး ၁ နှစ်ပြည့်'),
+        description: t(
           'အမှတ်တရများစွာနဲ့အတူ တစ်ယောက်လက်ကိုတစ်ယောက် ခိုင်မြဲစွာ တွဲလျက်…',
+        ),
       },
     ],
   }
@@ -113,16 +115,19 @@ export function createBirthdayTimelineItems(): TimelineItem[] {
   return [
     {
       id: 'b-1',
-      year: '၁ နှစ်ပြည့်',
-      title: 'ပထမဆုံး မွေးနေ့အမှတ်တရ',
-      description: 'ချစ်စရာ ကိတ်မုန့်လေးနဲ့ မိသားစုရဲ့ ပထမဆုံး မွေးနေ့ အမှတ်တရ…',
+      year: t('၁ နှစ်ပြည့်'),
+      title: t('ပထမဆုံး မွေးနေ့အမှတ်တရ'),
+      description: t(
+        'ချစ်စရာ ကိတ်မုန့်လေးနဲ့ မိသားစုရဲ့ ပထမဆုံး မွေးနေ့ အမှတ်တရ…',
+      ),
     },
     {
       id: 'b-2',
-      year: 'အမှတ်တရ',
-      title: 'ပျော်ရွှင်စရာ မွေးနေ့ပါတီ',
-      description:
+      year: t('အမှတ်တရ'),
+      title: t('ပျော်ရွှင်စရာ မွေးနေ့ပါတီ'),
+      description: t(
         'သူငယ်ချင်းများ၊ ချစ်ခင်ရသူများနှင့် အတူတူ ပျော်ရွှင်စွာ ဖြတ်သန်းခဲ့သော အမှတ်တရ…',
+      ),
     },
   ]
 }
@@ -131,11 +136,10 @@ export function createBirthdayAnniversaryEvent(): AnniversaryEvent {
   return {
     yearsCount: 1,
     yearsValue: 1,
-    durationText: '၁ နှစ်ပြည့်',
+    durationText: t('၁ နှစ်ပြည့်'),
     date: '',
     rawDate: '',
     enabled: true,
     timeline: createBirthdayTimelineItems(),
   }
 }
-

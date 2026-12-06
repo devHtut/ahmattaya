@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale.ts'
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import type { CardElement, ElementFrame } from '../models/card'
 import { renderElementSvg } from './ElementShapes'
@@ -51,8 +52,7 @@ export function ElementCanvas({
     if (rect.width <= 0 || rect.height <= 0) {
       return
     }
-    const current =
-      live && live.id === el.id ? live.frame : el.frame
+    const current = live && live.id === el.id ? live.frame : el.frame
     const cx = rect.left + (current.x / 100) * rect.width
     const cy = rect.top + (current.y / 100) * rect.height
 
@@ -71,7 +71,10 @@ export function ElementCanvas({
     onSelect?.(el.id)
   }
 
-  function frameAt(event: PointerEvent<HTMLElement>, current: Gesture): ElementFrame {
+  function frameAt(
+    event: PointerEvent<HTMLElement>,
+    current: Gesture,
+  ): ElementFrame {
     const { start: s, rect } = current
     if (current.mode === 'move') {
       const dx = ((event.clientX - current.x) / rect.width) * 100
@@ -189,7 +192,7 @@ export function ElementCanvas({
                   color: el.color === 'theme' ? 'inherit' : el.color,
                 }}
               >
-                {el.text || 'စာတိုလေး ရေးပါ...'}
+                {el.text || t('စာတိုလေး ရေးပါ...')}
               </div>
             ) : el.shape === 'sticker' && el.stickerSrc ? (
               <div className="element-sticker-wrap">
@@ -201,7 +204,10 @@ export function ElementCanvas({
                 />
               </div>
             ) : (
-              <div className="element-inner" style={{ color: el.color === 'theme' ? 'inherit' : el.color }}>
+              <div
+                className="element-inner"
+                style={{ color: el.color === 'theme' ? 'inherit' : el.color }}
+              >
                 {renderElementSvg(el.shape, el.color)}
               </div>
             )}
@@ -211,8 +217,8 @@ export function ElementCanvas({
                 <button
                   type="button"
                   className="element-rotate-handle"
-                  aria-label="လှည့်မယ်"
-                  title="လှည့်မယ်"
+                  aria-label={t('လှည့်မယ်')}
+                  title={t('လှည့်မယ်')}
                   onPointerDown={(e) => {
                     e.stopPropagation()
                     start(e, el, 'rotate')
@@ -227,8 +233,8 @@ export function ElementCanvas({
                 <button
                   type="button"
                   className="element-resize-handle"
-                  aria-label="အရွယ်ပြောင်းမယ်"
-                  title="အရွယ်ပြောင်းမယ်"
+                  aria-label={t('အရွယ်ပြောင်းမယ်')}
+                  title={t('အရွယ်ပြောင်းမယ်')}
                   onPointerDown={(e) => {
                     e.stopPropagation()
                     start(e, el, 'resize')

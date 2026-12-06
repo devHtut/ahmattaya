@@ -1,6 +1,8 @@
+import { getLocale, t } from '../i18n/locale.ts'
 const MYANMAR_DIGITS = ['၀', '၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈', '၉']
 
 export function toMyanmarDigits(num: number | string): string {
+  if (getLocale() === 'en') return String(num)
   return String(num).replace(/\d/g, (d) => MYANMAR_DIGITS[Number(d)] ?? d)
 }
 
@@ -67,6 +69,7 @@ export function formatEnglishDate(dateStr: string): string {
 }
 
 export function formatMyanmarDate(isoDate: string): string {
+  if (getLocale() === 'en') return formatEnglishDate(isoDate)
   if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate
   const [yearStr, monthStr, dayStr] = isoDate.split('-')
   const year = parseInt(yearStr, 10)
@@ -85,10 +88,10 @@ export function calcAnniversaryDuration(startDateStr: string, endDate = new Date
       months: 0,
       days: 365,
       totalDays: 365,
-      formattedYearsMonths: '၁ နှစ်ပြည့်',
-      formattedDays: '၃၆၅ ရက်မြောက်နေ့',
-      durationTextYearsMonths: '၁ နှစ်ပြည့်',
-      durationTextDays: '၃၆၅ ရက်မြောက်နေ့',
+      formattedYearsMonths: t('၁ နှစ်ပြည့်'),
+      formattedDays: t('၃၆၅ ရက်မြောက်နေ့'),
+      durationTextYearsMonths: t('၁ နှစ်ပြည့်'),
+      durationTextDays: t('၃၆၅ ရက်မြောက်နေ့'),
     }
   }
 
@@ -111,16 +114,16 @@ export function calcAnniversaryDuration(startDateStr: string, endDate = new Date
 
   let formattedYearsMonths: string
   if (years > 0 && months > 0) {
-    formattedYearsMonths = `${toMyanmarDigits(years)} နှစ် ${toMyanmarDigits(months)} လ`
+    formattedYearsMonths = t('{0} နှစ် {1} လ', [toMyanmarDigits(years), toMyanmarDigits(months)])
   } else if (years > 0 && months === 0) {
-    formattedYearsMonths = `${toMyanmarDigits(years)} နှစ်ပြည့်`
+    formattedYearsMonths = t('{0} နှစ်ပြည့်', [toMyanmarDigits(years)])
   } else if (years === 0 && months > 0) {
-    formattedYearsMonths = `${toMyanmarDigits(months)} လပြည့်`
+    formattedYearsMonths = t('{0} လပြည့်', [toMyanmarDigits(months)])
   } else {
-    formattedYearsMonths = `${toMyanmarDigits(totalDays)} ရက်မြောက်နေ့`
+    formattedYearsMonths = t('{0} ရက်မြောက်နေ့', [toMyanmarDigits(totalDays)])
   }
 
-  const formattedDays = `${toMyanmarDigits(totalDays)} ရက်မြောက်နေ့`
+  const formattedDays = t('{0} ရက်မြောက်နေ့', [toMyanmarDigits(totalDays)])
 
   return {
     years,
@@ -133,4 +136,3 @@ export function calcAnniversaryDuration(startDateStr: string, endDate = new Date
     durationTextDays: formattedDays,
   }
 }
-

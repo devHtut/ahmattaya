@@ -153,7 +153,7 @@ The mobile-testing site is https://ahmattaya.vercel.app (Vercel project `ahmatta
 
 Verified on the public URL: direct `/templates`, creating a starter and refreshing `/create` with the project restored. Hosting alone does not sync localhost/mobile drafts. Receiver links now use explicit cloud publishing as described below. Each browser/origin retains its own localStorage and IndexedDB data. Use the stable production domain when testing persistence.
 
-GitHub auto-deployment is not connected: Vercel reported that the account needs a GitHub Login Connection. CLI deployment succeeded independently. Future preview deployments can use `vercel deploy`; update the stable production site with `vercel deploy --prod` after checking the current feature branch.
+Vercel is connected to `devHtut/ahmattaya`. Pushing a new commit to `main`, including through a merge, triggers a production deployment. Vercel does not apply Supabase migrations during the frontend build. Apply required migrations to the production Supabase project before pushing frontend changes that depend on them.
 
 ## Publishing foundation
 
@@ -224,3 +224,11 @@ Cloud account access and restore remain available when the local shelf is empty.
 Verified: regression tests for last-card trash/restore, empty-library persistence,
 and bulk deletion preserving active/unselected cards; browser checks for empty
 shelf reload, selection, confirmation and Escape cancellation.
+
+## Cloud wedding RSVP
+
+Apply `supabase/migrations/202610290001_cloud_rsvp.sql` after the publishing migrations. Published wedding invitations submit responses through an unsigned receiver client. Only the publication owner's authenticated session (including an anonymous guest owner) can list or delete responses by the original cloud project ID. Creating an invitation does not require email sign-in; publishing establishes the existing guest owner session. Linking that session to an account is optional, and enables recovery on other devices.
+
+Editor/receiver previews keep explicitly labelled local test responses. They do not send test data into the published guest list. Earlier guest-browser-only responses cannot be recovered automatically by the creator. RSVP submission reports success only after a server receipt, retries within the open form reuse a response token, and owner lists refresh on focus, on opening the RSVP tab, every 30 seconds while open, or manually.
+
+`node --experimental-strip-types scripts/verify-rsvp.mjs` is an opt-in live integration check using public configuration from `.env.local`. It creates isolated anonymous fixture accounts and a fixture invitation, verifies owner-only reads and retry behavior, clears its own responses and unpublishes the fixture. No existing user records are modified. SQL authorization tests run in the normal `npm test` suite.

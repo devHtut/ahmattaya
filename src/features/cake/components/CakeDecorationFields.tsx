@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { useState } from 'react'
 import {
   candleDesigns,
@@ -22,7 +23,7 @@ export function CakeDecorationFields({
     (item) => item.id === editor.tools.selectedId,
   )
   const labels = {
-    classic: 'ရိုးရိုး',
+    classic: t('ရိုးရိုး'),
     spiral: 'Spiral',
     heart: 'Heart',
     star: 'Star',
@@ -37,17 +38,17 @@ export function CakeDecorationFields({
     })
   return (
     <section className="cake-decoration-fields">
-      <h3>Cream နဲ့ Candle အလှဆင်မယ်</h3>
+      <h3>{t('Cream နဲ့ Candle အလှဆင်မယ်')}</h3>
       <div
         className="cake-mode-buttons"
         role="group"
-        aria-label="Cake ပြင်ဆင်မှု Mode"
+        aria-label={t('Cake ပြင်ဆင်မှု Mode')}
       >
         {(
           [
-            { id: 'orbit', label: 'လှည့်ကြည့်မယ်' },
-            { id: 'cream', label: 'Cream ဆွဲမယ်' },
-            { id: 'candles', label: 'Candle စိုက်မယ်' },
+            { id: 'orbit', label: t('လှည့်ကြည့်မယ်') },
+            { id: 'cream', label: t('Cream ဆွဲမယ်') },
+            { id: 'candles', label: t('Candle စိုက်မယ်') },
           ] as const
         ).map((item) => (
           <button
@@ -61,13 +62,13 @@ export function CakeDecorationFields({
       </div>
       {editor.tools.mode === 'orbit' && (
         <p className="field-hint">
-          Cake ပေါ်မှာ ဆွဲပြီး လှည့်ကြည့်နိုင်ပါတယ်။
+          {t('Cake ပေါ်မှာ ဆွဲပြီး လှည့်ကြည့်နိုင်ပါတယ်။')}
         </p>
       )}
       {editor.tools.mode === 'cream' && (
         <div className="fields">
           <label className="color-control">
-            <span>ဆွဲမယ့် Cream အရောင်</span>
+            <span>{t('ဆွဲမယ့် Cream အရောင်')}</span>
             <input
               type="color"
               value={editor.tools.brushColor}
@@ -78,7 +79,8 @@ export function CakeDecorationFields({
             <span className="hex-value">{editor.tools.brushColor}</span>
           </label>
           <label>
-            ဆွဲတံအထူ — {Math.round(editor.tools.brushWidth * 1000)}
+            {t('ဆွဲတံအထူ —')}
+            {Math.round(editor.tools.brushWidth * 1000)}
             <input
               type="range"
               min="15"
@@ -103,18 +105,21 @@ export function CakeDecorationFields({
               disabled={!recipe.strokes.length}
               onClick={() => setClearStrokesConfirmOpen(true)}
             >
-              Cream အကုန်ဖျက်မယ်
+              {t('Cream အကုန်ဖျက်မယ်')}
             </button>
           </div>
           <p className="field-hint">
-            လမ်းကြောင်း {recipe.strokes.length} / {MAX_CREAM_STROKES} ·
-            အပေါ်ဆုံးအလွှာပေါ်မှာ ဆွဲပါ။
+            {t('လမ်းကြောင်း')}
+            {recipe.strokes.length} / {MAX_CREAM_STROKES}{' '}
+            {t('· အပေါ်ဆုံးအလွှာပေါ်မှာ ဆွဲပါ။')}
           </p>
 
           <ConfirmDialog
             isOpen={clearStrokesConfirmOpen}
-            title="ဆွဲထားတဲ့ Cream လမ်းကြောင်းများ ဖျက်မလား?"
-            description="ကိတ်မုန့်ပေါ်တွင် လက်ဖြင့်ဆွဲထားသော Cream လိုင်းအားလုံးကို ဖျက်ပစ်ပါမည်။"
+            title={t('ဆွဲထားတဲ့ Cream လမ်းကြောင်းများ ဖျက်မလား?')}
+            description={t(
+              'ကိတ်မုန့်ပေါ်တွင် လက်ဖြင့်ဆွဲထားသော Cream လိုင်းအားလုံးကို ဖျက်ပစ်ပါမည်။',
+            )}
             confirmText="Delete"
             cancelText="Cancel"
             variant="danger"
@@ -130,7 +135,7 @@ export function CakeDecorationFields({
       {editor.tools.mode === 'candles' && (
         <div className="fields">
           <label>
-            Candle အသစ် Design
+            {t('Candle အသစ် Design')}
             <select
               value={editor.tools.candleDesign}
               onChange={(e) =>
@@ -149,7 +154,7 @@ export function CakeDecorationFields({
           </label>
           {editor.tools.candleDesign === 'number' && (
             <label>
-              နံပါတ်
+              {t('နံပါတ်')}
               <select
                 value={editor.tools.candleDigit}
                 onChange={(e) =>
@@ -165,7 +170,7 @@ export function CakeDecorationFields({
             </label>
           )}
           <label className="color-control">
-            <span>Candle အသစ် အရောင်</span>
+            <span>{t('Candle အသစ် အရောင်')}</span>
             <input
               type="color"
               value={editor.tools.candleColor}
@@ -180,21 +185,21 @@ export function CakeDecorationFields({
             disabled={recipe.candles.length >= MAX_CANDLES}
             onClick={() => editor.actions.onAddCandle({ x: 0, z: 0 })}
           >
-            အလယ်မှာ Candle စိုက်မယ်
+            {t('အလယ်မှာ Candle စိုက်မယ်')}
           </button>
           <p className="field-hint">
-            Candle {recipe.candles.length} / {MAX_CANDLES} · Cake မျက်နှာပြင်ကို
-            နှိပ်စိုက်၊ Candle ကို ဆွဲရွှေ့ပါ။
+            Candle {recipe.candles.length} / {MAX_CANDLES}{' '}
+            {t('· Cake မျက်နှာပြင်ကို နှိပ်စိုက်၊ Candle ကို ဆွဲရွှေ့ပါ။')}
           </p>
           <label>
-            ပြင်မယ့် Candle
+            {t('ပြင်မယ့် Candle')}
             <select
               value={selected?.id ?? ''}
               onChange={(e) =>
                 editor.actions.onSelectCandle(e.target.value || null)
               }
             >
-              <option value="">မရွေးရသေးပါ</option>
+              <option value="">{t('မရွေးရသေးပါ')}</option>
               {recipe.candles.map((candle, i) => (
                 <option key={candle.id} value={candle.id}>
                   Candle {i + 1} · {labels[candle.design]}
@@ -205,10 +210,10 @@ export function CakeDecorationFields({
           </label>
           {selected && (
             <fieldset className="selected-candle">
-              <legend>ရွေးထားတဲ့ Candle</legend>
+              <legend>{t('ရွေးထားတဲ့ Candle')}</legend>
               <div className="fields">
                 <label>
-                  Design ပြောင်းမယ်
+                  {t('Design ပြောင်းမယ်')}
                   <select
                     value={selected.design}
                     onChange={(e) =>
@@ -226,7 +231,7 @@ export function CakeDecorationFields({
                 </label>
                 {selected.design === 'number' && (
                   <label>
-                    နံပါတ် ပြောင်းမယ်
+                    {t('နံပါတ် ပြောင်းမယ်')}
                     <select
                       value={selected.digit}
                       onChange={(e) =>
@@ -242,7 +247,7 @@ export function CakeDecorationFields({
                   </label>
                 )}
                 <label>
-                  Candle အရောင်
+                  {t('Candle အရောင်')}
                   <input
                     type="color"
                     value={selected.color}
@@ -250,7 +255,7 @@ export function CakeDecorationFields({
                   />
                 </label>
                 <label>
-                  ဘယ် / ညာ
+                  {t('ဘယ် / ညာ')}
                   <input
                     type="range"
                     min="-84"
@@ -267,7 +272,7 @@ export function CakeDecorationFields({
                   />
                 </label>
                 <label>
-                  အရှေ့ / အနောက်
+                  {t('အရှေ့ / အနောက်')}
                   <input
                     type="range"
                     min="-84"
@@ -295,7 +300,7 @@ export function CakeDecorationFields({
                     editor.actions.onSelectCandle(null)
                   }}
                 >
-                  ဒီ Candle ဖျက်မယ်
+                  {t('ဒီ Candle ဖျက်မယ်')}
                 </button>
               </div>
             </fieldset>

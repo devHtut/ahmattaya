@@ -1,6 +1,15 @@
+import { t } from '../../shared/i18n/locale.ts'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { CloudCheck, CloudUpload, Copy, Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react'
+import {
+  CloudCheck,
+  CloudUpload,
+  Copy,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react'
 import type { ProjectWorkspace } from '../creator/hooks/useCreatorDraft'
 import { CardPreview } from '../../shared/ui/CardPreview'
 import { DraftStatus } from '../creator/components/DraftStatus'
@@ -27,7 +36,9 @@ export function ProjectsPage({
   const identity = useCloudIdentity()
   const isPermanent = isPermanentAccount(identity.user)
 
-  async function handleCloudUpload(project: ProjectWorkspace['projects'][number]) {
+  async function handleCloudUpload(
+    project: ProjectWorkspace['projects'][number],
+  ) {
     if (!isPermanent || !identity.user?.id) {
       setAuthModalOpen(true)
       return
@@ -35,9 +46,15 @@ export function ProjectsPage({
     setUploadingId(project.id)
     try {
       const client = await getCloudClient()
-      const receipt = await saveCloudDraft(client, identity.user.id, structuredClone(project))
+      const receipt = await saveCloudDraft(
+        client,
+        identity.user.id,
+        structuredClone(project),
+      )
       w.recordCloudSave(project.id, receipt)
-      setToastMessage(`✓ "${project.name}" ကို Cloud ပေါ်သို့ သိမ်းဆည်းပြီးပါပြီ`)
+      setToastMessage(
+        t('✓ "{0}" ကို Cloud ပေါ်သို့ သိမ်းဆည်းပြီးပါပြီ', [project.name]),
+      )
       setTimeout(() => setToastMessage(null), 3000)
     } catch (err) {
       alert(cloudDraftMessage(err))
@@ -60,9 +77,7 @@ export function ProjectsPage({
       <div className="page-head">
         <div>
           <h1>My Cards</h1>
-          <p className="muted">
-            ပြင်ဆင်နေဆဲအမှတ်တရများ
-          </p>
+          <p className="muted">{t('ပြင်ဆင်နေဆဲအမှတ်တရများ')}</p>
         </div>
         <button
           className="button primary"
@@ -71,7 +86,7 @@ export function ProjectsPage({
             navigate('/create')
           }}
         >
-          <Plus size={18} /> ကတ်အသစ်
+          <Plus size={18} /> {t('ကတ်အသစ်')}
         </button>
       </div>
       {['error', 'blocked'].includes(w.saveStatus) && (
@@ -85,7 +100,8 @@ export function ProjectsPage({
             setSelected([])
           }}
         >
-          ကတ်များ ({w.projects.filter((p) => !p.deleted).length})
+          {t('ကတ်များ (')}
+          {w.projects.filter((p) => !p.deleted).length})
         </button>
         <button
           aria-pressed={tab === 'trash'}
@@ -94,7 +110,8 @@ export function ProjectsPage({
             setSelected([])
           }}
         >
-          ဖျက်ထားသောကတ်များ ({w.projects.filter((p) => p.deleted).length})
+          {t('ဖျက်ထားသောကတ်များ (')}
+          {w.projects.filter((p) => p.deleted).length})
         </button>
       </div>
       {isTrash && items.length > 0 && (
@@ -107,7 +124,7 @@ export function ProjectsPage({
                 setSelected(e.target.checked ? items.map((p) => p.id) : [])
               }
             />
-            <span>အားလုံးရွေးမယ်</span>
+            <span>{t('အားလုံးရွေးမယ်')}</span>
           </label>
           <div className="trash-bar-actions">
             <span aria-live="polite" className="trash-selected-count">
@@ -118,15 +135,19 @@ export function ProjectsPage({
               disabled={selectedIds.length === 0}
               onClick={() => setDeleteConfirmOpen(true)}
             >
-              <Trash2 size={16} /> အပြီးတိုင်ဖျက်မယ်
+              <Trash2 size={16} /> {t('အပြီးတိုင်ဖျက်မယ်')}
             </button>
           </div>
         </div>
       )}
       <ConfirmDialog
         isOpen={deleteConfirmOpen}
-        title={`ရွေးထားတဲ့ ကတ် ${selectedIds.length} ခုကို အပြီးတိုင်ဖျက်မလား။`}
-        description="ဒီ browser ထဲက ရွေးထားတဲ့ကတ်တွေကို ပြန်ယူလို့ မရတော့ပါ။ Cloud မိတ္တူနဲ့ မျှဝေထားတဲ့ link တွေကို မဖျက်ပါ။"
+        title={t('ရွေးထားတဲ့ ကတ် {0} ခုကို အပြီးတိုင်ဖျက်မလား။', [
+          selectedIds.length,
+        ])}
+        description={t(
+          'ဒီ browser ထဲက ရွေးထားတဲ့ကတ်တွေကို ပြန်ယူလို့ မရတော့ပါ။ Cloud မိတ္တူနဲ့ မျှဝေထားတဲ့ link တွေကို မဖျက်ပါ။',
+        )}
         confirmText="Delete"
         cancelText="Cancel"
         variant="danger"
@@ -151,7 +172,7 @@ export function ProjectsPage({
                 <label className="trash-card-select">
                   <input
                     type="checkbox"
-                    aria-label={`${project.name} ကို ရွေးမယ်`}
+                    aria-label={t('{0} ကို ရွေးမယ်', [project.name])}
                     checked={selected.includes(project.id)}
                     onChange={(e) =>
                       setSelected((ids) =>
@@ -161,13 +182,14 @@ export function ProjectsPage({
                       )
                     }
                   />
-                  <span>ရွေးမယ်</span>
+                  <span>{t('ရွေးမယ်')}</span>
                 </label>
               )}
               <h2>{project.name}</h2>
               <p className="muted">
                 {' '}
-                {new Date(project.updatedAt).toLocaleString()} တွင်နောက်ဆုံးပြင်ဆင်ခဲ့သည်
+                {new Date(project.updatedAt).toLocaleString()}{' '}
+                {t('တွင်နောက်ဆုံးပြင်ဆင်ခဲ့သည်')}
               </p>
               <div className="shelf-card-actions">
                 {isTrash ? (
@@ -180,7 +202,7 @@ export function ProjectsPage({
                       )
                     }}
                   >
-                    <RotateCcw size={16} /> ပြန်ယူမယ်
+                    <RotateCcw size={16} /> {t('ပြန်ယူမယ်')}
                   </button>
                 ) : (
                   <>
@@ -189,13 +211,13 @@ export function ProjectsPage({
                       to="/create"
                       onClick={() => w.open(project.id)}
                     >
-                      ဆက်ပြင်မယ်
+                      {t('ဆက်ပြင်မယ်')}
                     </Link>
                     {(() => {
                       const isCloudSaved = Boolean(
                         project.cloud?.savedAt &&
                         identity.user?.id &&
-                        project.cloud?.ownerId === identity.user.id
+                        project.cloud?.ownerId === identity.user.id,
                       )
                       return (
                         <button
@@ -203,13 +225,27 @@ export function ProjectsPage({
                           className="icon-button"
                           aria-label={
                             isCloudSaved
-                              ? `${project.name} ကို Cloud တွင် Update တင်မည်`
-                              : `${project.name} ကို Cloud ပေါ်သို့ သိမ်းမည်`
+                              ? t('{0} ကို Cloud တွင် Update တင်မည်', [
+                                  project.name,
+                                ])
+                              : t('{0} ကို Cloud ပေါ်သို့ သိမ်းမည်', [
+                                  project.name,
+                                ])
                           }
                           title={
                             isCloudSaved
-                              ? `Cloud ပေါ်တွင် သိမ်းပြီးသား (${new Date(project.cloud!.savedAt).toLocaleDateString()}) — Update တင်ရန် နှိပ်ပါ`
-                              : `"${project.name}" ကို Cloud ပေါ်သို့ သိမ်းမည် (Cloud Backup)`
+                              ? t(
+                                  'Cloud ပေါ်တွင် သိမ်းပြီးသား ({0}) — Update တင်ရန် နှိပ်ပါ',
+                                  [
+                                    new Date(
+                                      project.cloud!.savedAt,
+                                    ).toLocaleDateString(),
+                                  ],
+                                )
+                              : t(
+                                  '"{0}" ကို Cloud ပေါ်သို့ သိမ်းမည် (Cloud Backup)',
+                                  [project.name],
+                                )
                           }
                           disabled={uploadingId === project.id}
                           onClick={() => void handleCloudUpload(project)}
@@ -217,7 +253,10 @@ export function ProjectsPage({
                           {uploadingId === project.id ? (
                             <RefreshCw size={15} className="spin" />
                           ) : isCloudSaved ? (
-                            <CloudCheck size={16} style={{ color: 'var(--success, #16a34a)' }} />
+                            <CloudCheck
+                              size={16}
+                              style={{ color: 'var(--success, #16a34a)' }}
+                            />
                           ) : (
                             <CloudUpload size={16} />
                           )}
@@ -226,8 +265,8 @@ export function ProjectsPage({
                     })()}
                     <button
                       className="icon-button"
-                      aria-label="မိတ္တူပွားမယ် (Duplicate)"
-                      title="မိတ္တူပွားမယ် (Duplicate)"
+                      aria-label={t('မိတ္တူပွားမယ် (Duplicate)')}
+                      title={t('မိတ္တူပွားမယ် (Duplicate)')}
                       onClick={() => {
                         w.duplicate(project.id)
                         navigate('/create')
@@ -237,8 +276,8 @@ export function ProjectsPage({
                     </button>
                     <button
                       className="icon-button"
-                      aria-label="ဖျက်မယ်"
-                      title="ဖျက်မယ်"
+                      aria-label={t('ဖျက်မယ်')}
+                      title={t('ဖျက်မယ်')}
                       onClick={() => w.trash(project.id, true)}
                     >
                       <Trash2 size={16} />
@@ -251,7 +290,7 @@ export function ProjectsPage({
         ))}
       </div>
       {items.length === 0 && (
-        <p className="empty-page">ဒီနေရာမှာ ကတ် မရှိသေးပါ။</p>
+        <p className="empty-page">{t('ဒီနေရာမှာ ကတ် မရှိသေးပါ။')}</p>
       )}
 
       {toastMessage && (
@@ -274,7 +313,7 @@ export function ProjectsPage({
             gap: '8px',
           }}
         >
-          <span>{toastMessage}</span>
+          <span>{t(toastMessage ?? '')}</span>
         </div>
       )}
 

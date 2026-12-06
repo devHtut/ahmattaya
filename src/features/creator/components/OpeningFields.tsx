@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import type { CardConfig } from '../../../shared/models/card'
 import {
   openingEmojis,
@@ -36,7 +37,7 @@ export function OpeningFields({
         onChange={(e) => onChangeFont(e.target.value)}
       >
         <option value="">Default</option>
-        <optgroup label="အခြေခံ Fonts (Standard)">
+        <optgroup label={t('အခြေခံ Fonts (Standard)')}>
           {standardFonts.map((f) => (
             <option key={f.id} value={f.id}>
               {f.label}
@@ -44,7 +45,9 @@ export function OpeningFields({
           ))}
         </optgroup>
         {customFonts.length > 0 && (
-          <optgroup label={`ထည့်ထားသော မြန်မာ Fonts (${customFonts.length})ခု`}>
+          <optgroup
+            label={t('ထည့်ထားသော မြန်မာ Fonts ({0})ခု', [customFonts.length])}
+          >
             {customFonts.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.label}
@@ -56,11 +59,10 @@ export function OpeningFields({
     </div>
   )
 
-
   return (
     <div className="fields opening-fields">
       <label>
-        အမျိုးအစား
+        {t('အမျိုးအစား')}
         <select
           value={card.opening.style}
           onChange={(e) =>
@@ -79,7 +81,7 @@ export function OpeningFields({
       {/* Top Kicker */}
       <div className="opening-section-box">
         <label>
-          အဖွင့်ခေါင်းစည်း (Top Kicker)
+          {t('အဖွင့်ခေါင်းစည်း (Top Kicker)')}
           <input
             maxLength={80}
             placeholder={
@@ -96,14 +98,16 @@ export function OpeningFields({
           />
         </label>
         <p className="field-hint" style={{ marginTop: '4px' }}>
-          💡 စာအိတ်/လက်ဆောင်ဘူး အပေါ်ဆုံးတွင် ပေါ်မည့် စာသားဖြစ်ပါသည်။ မထည့်လိုပါက အလွတ်ထားနိုင်ပါသည်။
+          {t(
+            '💡 စာအိတ်/လက်ဆောင်ဘူး အပေါ်ဆုံးတွင် ပေါ်မည့် စာသားဖြစ်ပါသည်။ မထည့်လိုပါက အလွတ်ထားနိုင်ပါသည်။',
+          )}
         </p>
       </div>
 
       {/* Title & Font */}
       <div className="opening-section-box">
         <label>
-          ခေါင်းစဉ်
+          {t('ခေါင်းစဉ်')}
           <input
             maxLength={120}
             value={card.opening.title}
@@ -121,7 +125,7 @@ export function OpeningFields({
       {/* Message & Font */}
       <div className="opening-section-box">
         <label>
-          စာသား
+          {t('စာသား')}
           <textarea
             rows={3}
             maxLength={300}
@@ -140,7 +144,7 @@ export function OpeningFields({
       {/* Button & Font */}
       <div className="opening-section-box">
         <label>
-          ခလုတ်စာသား
+          {t('ခလုတ်စာသား')}
           <input
             maxLength={50}
             value={card.opening.buttonText}
@@ -166,7 +170,9 @@ export function OpeningFields({
             marginBottom: '8px',
           }}
         >
-          <legend style={{ marginBottom: 0 }}>လိုက်ဖက်တဲ့ အရောင်တွဲများ</legend>
+          <legend style={{ marginBottom: 0 }}>
+            {t('လိုက်ဖက်တဲ့ အရောင်တွဲများ')}
+          </legend>
           {!(
             card.opening.background.toLowerCase() ===
               card.appearance.colors.surface.toLowerCase() &&
@@ -200,10 +206,10 @@ export function OpeningFields({
                   textColor: card.appearance.colors.text,
                 })
               }
-              title="Cover အရောင်အတိုင်းထားမယ်"
+              title={t('Cover အရောင်အတိုင်းထားမယ်')}
             >
               <RotateCcw size={12} />
-              <span>Cover အရောင်အတိုင်းထားမယ်</span>
+              <span>{t('Cover အရောင်အတိုင်းထားမယ်')}</span>
             </button>
           )}
         </div>
@@ -237,7 +243,9 @@ export function OpeningFields({
               >
                 <span className="palette-swatches" aria-hidden="true">
                   <span style={{ backgroundColor: palette.colors.surface }} />
-                  <span style={{ backgroundColor: palette.colors.background }} />
+                  <span
+                    style={{ backgroundColor: palette.colors.background }}
+                  />
                   <span style={{ backgroundColor: palette.colors.accent }} />
                   <span style={{ backgroundColor: palette.colors.text }} />
                 </span>
@@ -249,14 +257,14 @@ export function OpeningFields({
       </fieldset>
 
       <fieldset style={{ marginTop: '12px' }}>
-        <legend>ကိုယ်ပိုင် အရောင်ရွေးမယ်</legend>
+        <legend>{t('ကိုယ်ပိုင် အရောင်ရွေးမယ်')}</legend>
         <div className="color-controls">
           {(
             [
-              { key: 'background', label: 'နောက်ခံအရောင်' },
-              { key: 'color', label: 'စာအိတ် / ဘူးအရောင်' },
-              { key: 'sealColor', label: 'Seal / ဖဲကြိုးအရောင်' },
-              { key: 'textColor', label: 'စာသားအရောင်' },
+              { key: 'background', label: t('နောက်ခံအရောင်') },
+              { key: 'color', label: t('စာအိတ် / ဘူးအရောင်') },
+              { key: 'sealColor', label: t('Seal / ဖဲကြိုးအရောင်') },
+              { key: 'textColor', label: t('စာသားအရောင်') },
             ] as const
           ).map(({ key, label }) => (
             <label className="color-control" key={key}>
@@ -271,18 +279,20 @@ export function OpeningFields({
           ))}
         </div>
         <p className="field-hint">
-          နောက်ခံနဲ့ စာသားရောင် ကွဲကွဲပြားပြား ရွေးပေးရင် ပိုဖတ်ရလွယ်ပါတယ်။
+          {t(
+            'နောက်ခံနဲ့ စာသားရောင် ကွဲကွဲပြားပြား ရွေးပေးရင် ပိုဖတ်ရလွယ်ပါတယ်။',
+          )}
         </p>
       </fieldset>
 
       {/* Emoji Customization */}
       <fieldset className="opening-emoji-picker">
-        <legend>အလှဆင် Emoji</legend>
-        <div role="group" aria-label="ဖိတ်စာ Emoji">
+        <legend>{t('အလှဆင် Emoji')}</legend>
+        <div role="group" aria-label={t('ဖိတ်စာ Emoji')}>
           {openingEmojis.map((emoji) => (
             <button
               key={emoji}
-              aria-label={`ဖိတ်စာ Emoji ${emoji}`}
+              aria-label={t('ဖိတ်စာ Emoji {0}', [emoji])}
               aria-pressed={card.opening.emoji === emoji}
               onClick={() => update({ emoji })}
             >
@@ -318,14 +328,14 @@ export function OpeningFields({
           checked={card.opening.musicOnOpen}
           onChange={(e) => update({ musicOnOpen: e.target.checked })}
         />{' '}
-        ဖိတ်စာဖွင့်ချိန် ရွေးထားတဲ့သံစဉ်ကို ဖွင့်မယ်
+        {t('ဖိတ်စာဖွင့်ချိန် ရွေးထားတဲ့သံစဉ်ကို ဖွင့်မယ်')}
       </label>
 
       <p className="field-hint">
-        အမည်တွေကို “ကတ်အဖုံး & စာမျက်နှာများ” မှာ ပြင်နိုင်ပါတယ်။ Preview ခလုတ်ကို
-        နှိပ်ပြီး animation စမ်းကြည့်နိုင်ပါသည်။ ဒီနေရာတွင် သံစဥ်မပွင့်လာသေးပါ။
+        {t(
+          'အမည်တွေကို “ကတ်အဖုံး & စာမျက်နှာများ” မှာ ပြင်နိုင်ပါတယ်။ Preview ခလုတ်ကို နှိပ်ပြီး animation စမ်းကြည့်နိုင်ပါသည်။ ဒီနေရာတွင် သံစဥ်မပွင့်လာသေးပါ။',
+        )}
       </p>
     </div>
   )
 }
-

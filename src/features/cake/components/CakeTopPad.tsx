@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { useRef, useState, type PointerEvent } from 'react'
 import {
   MAX_CREAM_STROKES,
@@ -56,12 +57,12 @@ export function CakeTopPad({
   return (
     <div className="cake-top-pad">
       <p className="field-hint">
-        အပေါ်မျက်နှာပြင် Pad — ဒီနေရာမှာလည်း ဆွဲ/စိုက်နိုင်ပါတယ်။
+        {t('အပေါ်မျက်နှာပြင် Pad — ဒီနေရာမှာလည်း ဆွဲ/စိုက်နိုင်ပါတယ်။')}
       </p>
       <svg
         viewBox="0 0 200 200"
         role="img"
-        aria-label="Cream ဆွဲရန်နှင့် Candle စိုက်ရန် အပေါ်မျက်နှာပြင်"
+        aria-label={t('Cream ဆွဲရန်နှင့် Candle စိုက်ရန် အပေါ်မျက်နှာပြင်')}
         onPointerDown={(event) => {
           if (
             editor.tools.mode === 'cream' &&

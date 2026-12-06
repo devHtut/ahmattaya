@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n/locale.ts'
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, RotateCcw } from 'lucide-react'
@@ -12,6 +13,7 @@ import { WebARModal } from '../cake/components/WebARModal'
 import { OpeningInvitation } from '../../shared/ui/OpeningInvitation'
 import { FloatingEmojis } from '../../shared/ui/FloatingEmojis'
 import { WeddingEventCard } from './components/WeddingEventCard'
+import { BlowCandles } from './components/BlowCandles'
 import { AnniversaryTimeline } from './components/AnniversaryTimeline'
 
 function ScrollHint({ target }: { target: string }) {
@@ -19,10 +21,10 @@ function ScrollHint({ target }: { target: string }) {
     <a
       className="scroll-hint"
       href={`#${target}`}
-      aria-label="နောက်အပိုင်းသို့ သွားမယ်"
+      aria-label={t('နောက်အပိုင်းသို့ သွားမယ်')}
     >
       <ChevronDown size={18} />
-      <span>ဆက်ကြည့်မယ်</span>
+      <span>{t('ဆက်ကြည့်မယ်')}</span>
     </a>
   )
 }
@@ -196,14 +198,14 @@ export function PreviewPage({
       <section
         id="story-cake"
         className="story-scene scene-cake"
-        aria-label="သင့်အတွက် Cake"
+        aria-label={t('သင့်အတွက် Cake')}
       >
         <Reveal>
           <p className="scene-kicker">
-            {isAtEnd ? 'နောက်ဆုံး အံ့ဩစရာ' : 'သင့်အတွက် အမှတ်တရ'}
+            {isAtEnd ? t('နောက်ဆုံး အံ့ဩစရာ') : t('သင့်အတွက် အမှတ်တရ')}
           </p>
           <h2 className="cake-scene-title">
-            {card.receiverName || 'သင့်'} အတွက် Cake လေး 🎂
+            {card.receiverName || t('သင့်')} {t('အတွက် Cake လေး 🎂')}
           </h2>
           <div className="story-cake">
             <CakePreview
@@ -215,22 +217,16 @@ export function PreviewPage({
           {candleCount > 0 && (
             <div className="cake-actions">
               {!allCandlesBlown ? (
-                <button
-                  type="button"
-                  className="cake-blow-btn"
-                  onClick={handleBlowAll}
-                >
-                  🕯️💨 ဆုတောင်းပြီး မီးမှုတ်မယ်
-                </button>
+                <BlowCandles onBlow={handleBlowAll} />
               ) : (
                 <div className="cake-wish-banner" role="status">
-                  <h3>🎉 ဆုတောင်းပြည့်ပါစေ! ✨</h3>
+                  <h3>{t('🎉 ဆုတောင်းပြည့်ပါစေ! ✨')}</h3>
                   <button
                     type="button"
                     className="button secondary"
                     onClick={handleRelight}
                   >
-                    🕯️ ဖယောင်းတိုင် ပြန်ထွန်းမယ်
+                    {t('🕯️ ဖယောင်းတိုင် ပြန်ထွန်းမယ်')}
                   </button>
                 </div>
               )}
@@ -239,9 +235,11 @@ export function PreviewPage({
           <p className="cake-wish">
             {candleCount > 0
               ? allCandlesBlown
-                ? 'ဆုတောင်းလေး တောင်းပြီးပါပြီ ✨ ကိတ်လေးကို လှည့်ကြည့်နိုင်ပါတယ်'
-                : 'ဖယောင်းတိုင်လေးများကို နှိပ်၍လည်း မီးငြိမ်းနိုင်ပါတယ် ✨'
-              : 'ကိတ်လေးကို လှည့်ကြည့်ရင်း ဆုတောင်းလေး တောင်းလိုက်ပါ ✨'}
+                ? t(
+                    'ဆုတောင်းလေး တောင်းပြီးပါပြီ ✨ ကိတ်လေးကို လှည့်ကြည့်နိုင်ပါတယ်',
+                  )
+                : t('ဖယောင်းတိုင်လေးများကို နှိပ်၍လည်း မီးငြိမ်းနိုင်ပါတယ် ✨')
+              : t('ကိတ်လေးကို လှည့်ကြည့်ရင်း ဆုတောင်းလေး တောင်းလိုက်ပါ ✨')}
           </p>
           <div className="cake-ar-action">
             <button
@@ -249,7 +247,7 @@ export function PreviewPage({
               className="button secondary webar-trigger-button"
               onClick={() => setArModalOpen(true)}
             >
-              WebAR ဖြင့် ကိတ်မုန့် ကြည့်မယ်
+              {t('WebAR ဖြင့် ကိတ်မုန့် ကြည့်မယ်')}
             </button>
           </div>
         </Reveal>
@@ -283,7 +281,7 @@ export function PreviewPage({
           />
           {musicBlocked && (
             <p role="status" className="music-start-hint">
-              အသံဖွင့်ဖို့ Play ကို နှိပ်ပေးပါ။
+              {t('အသံဖွင့်ဖို့ Play ကို နှိပ်ပေးပါ။')}
             </p>
           )}
         </div>
@@ -291,7 +289,9 @@ export function PreviewPage({
       {!opened && (
         <section className="story-scene scene-opening">
           {!published && (
-            <p className="pill">နမူနာသာ ဖြစ်ပါတယ် · Publish မလုပ်ရသေးပါ</p>
+            <p className="pill">
+              {t('နမူနာသာ ဖြစ်ပါတယ် · Publish မလုပ်ရသေးပါ')}
+            </p>
           )}
           <OpeningInvitation
             opening={card.opening}
@@ -307,8 +307,10 @@ export function PreviewPage({
           {(audioMissing || audioLoading) && (
             <p role="status" className="music-start-hint">
               {audioMissing
-                ? 'သီချင်းဖိုင်ကို ဖွင့်မရပါ။ ကတ်ကို ဆက်ဖတ်နိုင်ပါတယ်။'
-                : 'သီချင်းဖိုင်ကို ပြင်ဆင်နေပါတယ်။ ဖွင့်ပြီးနောက် Play ကို နှိပ်နိုင်ပါတယ်။'}
+                ? t('သီချင်းဖိုင်ကို ဖွင့်မရပါ။ ကတ်ကို ဆက်ဖတ်နိုင်ပါတယ်။')
+                : t(
+                    'သီချင်းဖိုင်ကို ပြင်ဆင်နေပါတယ်။ ဖွင့်ပြီးနောက် Play ကို နှိပ်နိုင်ပါတယ်။',
+                  )}
             </p>
           )}
         </section>
@@ -316,8 +318,8 @@ export function PreviewPage({
       {opened && (audioMissing || audioLoading) && (
         <p role="status" className="music-start-hint">
           {audioMissing
-            ? 'သီချင်းဖိုင်ကို ဖွင့်မရပါ။ ကတ်ကို ဆက်ဖတ်နိုင်ပါတယ်။'
-            : 'သီချင်း ပြင်ဆင်နေပါတယ်။ ပြီးရင် Play ကို နှိပ်ပေးပါ။'}
+            ? t('သီချင်းဖိုင်ကို ဖွင့်မရပါ။ ကတ်ကို ဆက်ဖတ်နိုင်ပါတယ်။')
+            : t('သီချင်း ပြင်ဆင်နေပါတယ်။ ပြီးရင် Play ကို နှိပ်ပေးပါ။')}
         </p>
       )}
       {opened && (
@@ -339,9 +341,11 @@ export function PreviewPage({
               >
                 {isWedding
                   ? card.receiverName
-                    ? `${card.receiverName} ထံသို့ မင်္ဂလာဖိတ်ကြားလွှာ`
-                    : 'မင်္ဂလာဖိတ်ကြားလွှာ'
-                  : `${card.receiverName || 'ချစ်ရသူလေး'} အတွက် အမှတ်တရလေး`}
+                    ? t('{0} ထံသို့ မင်္ဂလာဖိတ်ကြားလွှာ', [card.receiverName])
+                    : t('မင်္ဂလာဖိတ်ကြားလွှာ')
+                  : t('{0} အတွက် အမှတ်တရလေး', [
+                      card.receiverName || t('ချစ်ရသူလေး'),
+                    ])}
               </h1>
               <div className="story-card">
                 <CardPreview card={card} />
@@ -357,11 +361,12 @@ export function PreviewPage({
               <section
                 id={`story-page-${page.id}`}
                 className="story-scene scene-page"
-                aria-label={`စာမျက်နှာ ${index + 2}`}
+                aria-label={t('စာမျက်နှာ {0}', [index + 2])}
               >
                 <Reveal>
                   <p className="scene-kicker reveal-step-1">
-                    အမှတ်တရ {index + 1} / {card.pages.length}
+                    {t('အမှတ်တရ')}
+                    {index + 1} / {card.pages.length}
                   </p>
                   <div className="story-card">
                     <CardPreview card={card} pageId={page.id} />
@@ -377,13 +382,14 @@ export function PreviewPage({
             <section
               id="story-wedding"
               className="story-scene scene-wedding"
-              aria-label="မင်္ဂလာဖိတ်ကြားလွှာ အချက်အလက်များ"
+              aria-label={t('မင်္ဂလာဖိတ်ကြားလွှာ အချက်အလက်များ')}
             >
               <Reveal>
-                <p className="scene-kicker">မင်္ဂလာ အစီအစဉ်</p>
+                <p className="scene-kicker">{t('မင်္ဂလာ အစီအစဉ်')}</p>
                 <WeddingEventCard
                   wedding={card.event?.wedding}
                   cardId={cardId}
+                  published={published}
                   coupleNames={card.title}
                 />
               </Reveal>
@@ -397,20 +403,22 @@ export function PreviewPage({
               className="story-scene scene-anniversary"
               aria-label={
                 isBirthdayTimeline
-                  ? 'မွေးနေ့ အမှတ်တရ မှတ်တိုင်များ'
-                  : 'နှစ်ပတ်လည် အမှတ်တရ မှတ်တိုင်များ'
+                  ? t('မွေးနေ့ အမှတ်တရ မှတ်တိုင်များ')
+                  : t('နှစ်ပတ်လည် အမှတ်တရ မှတ်တိုင်များ')
               }
             >
               <Reveal>
                 <p className="scene-kicker">
                   {isBirthdayTimeline
-                    ? 'လွန်ခဲ့သော နှစ်များ၏ မွေးနေ့မှတ်တမ်း'
-                    : 'ချစ်သက်တမ်း မှတ်တမ်းများ'}
+                    ? t('လွန်ခဲ့သော နှစ်များ၏ မွေးနေ့မှတ်တမ်း')
+                    : t('ချစ်သက်တမ်း မှတ်တမ်းများ')}
                 </p>
                 <AnniversaryTimeline
                   anniversary={card.event?.anniversary}
                   coupleNames={card.title}
-                  colors={card.event?.anniversary?.colors ?? card.appearance.colors}
+                  colors={
+                    card.event?.anniversary?.colors ?? card.appearance.colors
+                  }
                   isBirthday={isBirthdayTimeline}
                   appearance={card.appearance}
                 />
@@ -423,18 +431,27 @@ export function PreviewPage({
 
           <section id="story-end" className="story-scene scene-end">
             <Reveal>
-              <p className="end-mark reveal-step-1">အမှတ်တရ · AhMatTaYa</p>
+              <p className="end-mark reveal-step-1">
+                {t('အမှတ်တရ · AhMatTaYa')}
+              </p>
               <p className="end-line reveal-step-2">
                 {isWedding
-                  ? `မင်္ဂလာပွဲသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် ${card.senderName ? `${card.senderName}မှ ` : ''}လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။`
-                  : `ဒီကတ်လေးကို ${card.senderName || 'သင့်ချစ်ရသူ'}က ကိုယ်တိုင် ဖန်တီးပေးထားတာပါ။`}
+                  ? t(
+                      'မင်္ဂလာပွဲသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် {0}လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။',
+                      [card.senderName ? t('{0}မှ ', [card.senderName]) : ''],
+                    )
+                  : t('ဒီကတ်လေးကို {0}က ကိုယ်တိုင် ဖန်တီးပေးထားတာပါ။', [
+                      card.senderName || t('သင့်ချစ်ရသူ'),
+                    ])}
               </p>
               <div className="end-actions reveal-step-3">
                 <button className="button secondary" onClick={replay}>
-                  <RotateCcw size={14} /> ပြန်ကြည့်မယ်
+                  <RotateCcw size={14} /> {t('ပြန်ကြည့်မယ်')}
                 </button>
                 <Link className="button primary" to="/create">
-                  {published ? 'ကိုယ်ပိုင်ကတ် ဖန်တီးမယ်' : 'ကတ်ကို ပြန်ပြင်မယ်'}
+                  {published
+                    ? t('ကိုယ်ပိုင်ကတ် ဖန်တီးမယ်')
+                    : t('ကတ်ကို ပြန်ပြင်မယ်')}
                 </Link>
               </div>
             </Reveal>

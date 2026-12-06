@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { useState } from 'react'
 import type { CardConfig } from '../../../shared/models/card'
 import { cakeFlavors, type CakeRecipe } from '../../../shared/models/cake'
@@ -27,18 +28,19 @@ export function CakeFields({
           checked={card.cake.enabled}
           onChange={(e) => update({ enabled: e.target.checked })}
         />{' '}
-        ဒီအမှတ်တရမှာ Cake ထည့်မယ်
+        {t('ဒီအမှတ်တရမှာ Cake ထည့်မယ်')}
       </label>
       {!card.cake.enabled && (
         <p className="field-hint">
-          Cake မလိုရင် ဒီအဆင့်ကို ကျော်နိုင်ပါတယ်။ ပြင်ထားတဲ့ settings တွေ
-          ဆက်သိမ်းထားပေးပါတယ်။
+          {t(
+            'Cake မလိုရင် ဒီအဆင့်ကို ကျော်နိုင်ပါတယ်။ ပြင်ထားတဲ့ settings တွေ ဆက်သိမ်းထားပေးပါတယ်။',
+          )}
         </p>
       )}
       {card.cake.enabled && (
         <>
           <fieldset className="cake-preset-picker">
-            <legend>အသင့်သုံး design ရွေးမယ်</legend>
+            <legend>{t('အသင့်သုံး design ရွေးမယ်')}</legend>
             <div className="cake-preset-grid">
               {cakePresets.map((preset) => (
                 <button
@@ -71,38 +73,44 @@ export function CakeFields({
                 })
               }
             >
-              အကြမ်းထည်ကနေ စမယ်
+              {t('အကြမ်းထည်ကနေ စမယ်')}
             </button>
           </fieldset>
           <div className="fields">
             <label>
-              ကိတ်မုန့် ပေါ်စေချင်သည့် နေရာ
+              {t('ကိတ်မုန့် ပေါ်စေချင်သည့် နေရာ')}
               <select
                 value={card.cake.placement || 'end'}
                 onChange={(e) => update({ placement: e.target.value })}
               >
                 <option value="end">
-                  ကတ်ရဲ့ နောက်ဆုံးတွင် (မူရင်းပုံစံ · Climax)
+                  {t('ကတ်ရဲ့ နောက်ဆုံးတွင် (မူရင်းပုံစံ · Climax)')}
                 </option>
-                <option value="cover">မျက်နှာဖုံး အပြီးတွင်</option>
+                <option value="cover">{t('မျက်နှာဖုံး အပြီးတွင်')}</option>
                 {card.pages.map((p, idx) => (
                   <option key={p.id} value={p.id}>
-                    စာမျက်နှာ {idx + 1} {p.title ? `(${p.title})` : ''}{' '}
-                    အပြီးတွင်
+                    {t('စာမျက်နှာ')}
+                    {idx + 1} {p.title ? `(${p.title})` : ''} {t('အပြီးတွင်')}
                   </option>
                 ))}
               </select>
               <small className="field-hint">
                 {!card.cake.placement || card.cake.placement === 'end'
-                  ? 'စာမျက်နှာများ အားလုံး ဖတ်ပြီးမှ အဆုံးသတ်တွင် Surprise အဖြစ် ပေါ်ပါမည်။'
+                  ? t(
+                      'စာမျက်နှာများ အားလုံး ဖတ်ပြီးမှ အဆုံးသတ်တွင် Surprise အဖြစ် ပေါ်ပါမည်။',
+                    )
                   : card.cake.placement === 'cover'
-                    ? 'မျက်နှာဖုံးဖွင့်ပြီးသည်နှင့် ချက်ချင်း ကိတ်မုန့် ပေါ်ပါမည်။'
-                    : 'ရွေးချယ်ထားသော စာမျက်နှာ အပြီးတွင် ကိတ်မုန့် ပေါ်ပါမည်။'}
+                    ? t(
+                        'မျက်နှာဖုံးဖွင့်ပြီးသည်နှင့် ချက်ချင်း ကိတ်မုန့် ပေါ်ပါမည်။',
+                      )
+                    : t(
+                        'ရွေးချယ်ထားသော စာမျက်နှာ အပြီးတွင် ကိတ်မုန့် ပေါ်ပါမည်။',
+                      )}
               </small>
             </label>
 
             <label>
-              Cake သား
+              {t('Cake သား')}
               <select
                 value={card.cake.flavor}
                 onChange={(e) =>
@@ -112,16 +120,16 @@ export function CakeFields({
                 {cakeFlavors.map((flavor) => (
                   <option key={flavor} value={flavor}>
                     {flavor === 'vanilla'
-                      ? 'Vanilla · ဗနီလာ'
+                      ? t('Vanilla · ဗနီလာ')
                       : flavor === 'chocolate'
-                        ? 'Chocolate · ချောကလက်'
-                        : 'Strawberry · စတော်ဘယ်ရီ'}
+                        ? t('Chocolate · ချောကလက်')
+                        : t('Strawberry · စတော်ဘယ်ရီ')}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              အလွှာအရေအတွက်
+              {t('အလွှာအရေအတွက်')}
               <select
                 value={card.cake.tiers}
                 onChange={(e) =>
@@ -130,14 +138,14 @@ export function CakeFields({
                   })
                 }
               >
-                <option value={1}>၁ ထပ်</option>
-                <option value={2}>၂ ထပ်</option>
-                <option value={3}>၃ ထပ်</option>
+                <option value={1}>{t('၁ ထပ်')}</option>
+                <option value={2}>{t('၂ ထပ်')}</option>
+                <option value={3}>{t('၃ ထပ်')}</option>
               </select>
             </label>
             <div className="color-controls">
               <label className="color-control">
-                <span>Cream အရောင်</span>
+                <span>{t('Cream အရောင်')}</span>
                 <input
                   type="color"
                   value={card.cake.creamColor}
@@ -146,7 +154,7 @@ export function CakeFields({
                 <span className="hex-value">{card.cake.creamColor}</span>
               </label>
               <label className="color-control">
-                <span>အလှဆင် အရောင်</span>
+                <span>{t('အလှဆင် အရောင်')}</span>
                 <input
                   type="color"
                   value={card.cake.accentColor}
@@ -156,7 +164,7 @@ export function CakeFields({
               </label>
             </div>
             <label>
-              အခြေခံအလှဆင်
+              {t('အခြေခံအလှဆင်')}
               <select
                 value={card.cake.decoration}
                 onChange={(e) =>
@@ -165,9 +173,9 @@ export function CakeFields({
                   })
                 }
               >
-                <option value="plain">အလွတ်</option>
-                <option value="pearls">Cream ပုလဲလေးတွေ</option>
-                <option value="berries">Berry လေးတွေ</option>
+                <option value="plain">{t('အလွတ်')}</option>
+                <option value="pearls">{t('Cream ပုလဲလေးတွေ')}</option>
+                <option value="berries">{t('Berry လေးတွေ')}</option>
               </select>
             </label>
           </div>
@@ -185,7 +193,7 @@ export function CakeFields({
                 gap: '8px',
               }}
             >
-              (WebAR) စမ်းကြည့်မယ်
+              {t('(WebAR) စမ်းကြည့်မယ်')}
             </button>
           </div>
         </>

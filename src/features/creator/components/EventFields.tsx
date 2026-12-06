@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { t } from '../../../shared/i18n/locale.ts'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Calendar,
   Camera,
@@ -40,26 +41,99 @@ import {
   toMyanmarDigits,
 } from '../../../shared/lib/anniversary-calc'
 
+import { getCloudClient, cloudConfig } from '../../../shared/cloud/client'
+import {
+  listCloudRsvps,
+  deleteCloudRsvps,
+} from '../../../shared/rsvp/cloud-rsvp'
+
 export function EventFields({
   card,
   onChange,
   projectId = 'default',
+  cloudProjectId,
+  cloudOwnerId,
 }: {
   card: CardConfig
   onChange: (card: CardConfig) => void
   projectId?: string
+  cloudProjectId?: string
+  cloudOwnerId?: string
 }) {
   const [activeTab, setActiveTab] = useState<'details' | 'rsvp'>('details')
   const [rsvps, setRsvps] = useState<RsvpResponse[]>(() =>
     listRsvpResponses(projectId),
   )
   const [prevProjectId, setPrevProjectId] = useState(projectId)
-  const [copied, setCopied] = useState(false)
-
   if (projectId !== prevProjectId) {
     setPrevProjectId(projectId)
     setRsvps(listRsvpResponses(projectId))
   }
+  const [copied, setCopied] = useState(false)
+  const [rsvpError, setRsvpError] = useState('')
+  const [rsvpLoading, setRsvpLoading] = useState(false)
+  const [rsvpRefresh, setRsvpRefresh] = useState(0)
+  const activeRsvpProject = useRef(projectId)
+  useEffect(() => {
+    activeRsvpProject.current = projectId
+  }, [projectId])
+
+  useEffect(() => {
+    let stopped = false
+    let running = false
+    async function refresh() {
+      if (running) return
+      running = true
+      setRsvpLoading(true)
+      try {
+        let remote: RsvpResponse[] = []
+        if (cloudConfig.status === 'configured') {
+          const client = await getCloudClient()
+          const { data, error } = await client.auth.getSession()
+          if (error) throw error
+          if (data.session) {
+            const id =
+              cloudOwnerId === data.session.user.id && cloudProjectId
+                ? cloudProjectId
+                : projectId
+            remote = await listCloudRsvps(client, id)
+          }
+        }
+        if (!stopped) {
+          setRsvps([...remote, ...listRsvpResponses(projectId)])
+          setRsvpError('')
+        }
+      } catch {
+        if (!stopped)
+          setRsvpError(
+            t(
+              'Cloud RSVP စာရင်း မဖတ်နိုင်သေးပါ။ Internet နဲ့ cloud setup ကို စစ်ပြီး ပြန်စမ်းပါ။',
+            ),
+          )
+      } finally {
+        running = false
+        if (!stopped) setRsvpLoading(false)
+      }
+    }
+    void refresh()
+    const interval =
+      activeTab === 'rsvp'
+        ? window.setInterval(() => void refresh(), 30000)
+        : undefined
+    const onRefresh = () => {
+      void refresh()
+    }
+    window.addEventListener('focus', onRefresh)
+    window.addEventListener('storage', onRefresh)
+    window.addEventListener('rsvp-updated', onRefresh)
+    return () => {
+      stopped = true
+      window.clearInterval(interval)
+      window.removeEventListener('focus', onRefresh)
+      window.removeEventListener('storage', onRefresh)
+      window.removeEventListener('rsvp-updated', onRefresh)
+    }
+  }, [projectId, cloudProjectId, cloudOwnerId, activeTab, rsvpRefresh])
 
   // Timeline new item form state
   const [timelineYear, setTimelineYear] = useState('')
@@ -73,7 +147,9 @@ export function EventFields({
   // Confirm dialogs state
   const [clearRsvpsConfirmOpen, setClearRsvpsConfirmOpen] = useState(false)
   const [rsvpToDelete, setRsvpToDelete] = useState<string | null>(null)
-  const [timelineItemToDelete, setTimelineItemToDelete] = useState<string | null>(null)
+  const [timelineItemToDelete, setTimelineItemToDelete] = useState<
+    string | null
+  >(null)
 
   // Timeline item edit state
   const [editingItemId, setEditingItemId] = useState<string | null>(null)
@@ -104,7 +180,7 @@ export function EventFields({
         item.id === editingItemId
           ? {
               ...item,
-              year: editYear.trim() || 'အမှတ်တရ',
+              year: editYear.trim() || t('အမှတ်တရ'),
               title: editTitle.trim(),
               description: editDesc.trim(),
             }
@@ -141,7 +217,7 @@ export function EventFields({
     if (!timelineTitle.trim()) return
     const newItem: TimelineItem = {
       id: crypto.randomUUID(),
-      year: timelineYear.trim() || 'အမှတ်တရ',
+      year: timelineYear.trim() || t('အမှတ်တရ'),
       title: timelineTitle.trim(),
       description: timelineDesc.trim(),
       photo: timelinePhoto,
@@ -174,7 +250,7 @@ export function EventFields({
         ),
       })
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'ပုံထည့်မရပါ။')
+      alert(err instanceof Error ? err.message : t('ပုံထည့်မရပါ။'))
     } finally {
       setCompressing(false)
     }
@@ -188,15 +264,39 @@ export function EventFields({
     })
   }
 
-  function handleDeleteRsvp(id: string) {
-    deleteRsvpResponse(projectId, id)
-    setRsvps(listRsvpResponses(projectId))
+  async function removeRsvps(id?: string) {
+    const targetProject = projectId
+    try {
+      const remote = id
+        ? rsvps.some((r) => r.id === id && r.cloud)
+        : rsvps.some((r) => r.cloud)
+      if (remote) {
+        const client = await getCloudClient()
+        const { data, error } = await client.auth.getSession()
+        if (error || !data.session) throw new Error('Session unavailable')
+        const remoteId =
+          cloudOwnerId === data.session.user.id && cloudProjectId
+            ? cloudProjectId
+            : projectId
+        await deleteCloudRsvps(client, remoteId, id)
+      }
+      if (id) deleteRsvpResponse(targetProject, id)
+      else clearRsvpResponses(targetProject)
+      if (activeRsvpProject.current === targetProject) {
+        setRsvps((current) => (id ? current.filter((r) => r.id !== id) : []))
+        setRsvpRefresh((n) => n + 1)
+        setClearRsvpsConfirmOpen(false)
+      }
+    } catch {
+      if (activeRsvpProject.current === targetProject)
+        setRsvpError(t('စာရင်း မဖျက်နိုင်သေးပါ။ ပြန်စမ်းပေးပါ။'))
+    }
   }
-
+  function handleDeleteRsvp(id: string) {
+    void removeRsvps(id)
+  }
   function handleClearAllRsvps() {
-    clearRsvpResponses(projectId)
-    setRsvps([])
-    setClearRsvpsConfirmOpen(false)
+    void removeRsvps()
   }
 
   function handleDownloadCsv() {
@@ -212,9 +312,13 @@ export function EventFields({
 
   async function handleCopyList() {
     const text = rsvps
-      .map(
-        (r) =>
-          `• ${r.guestName} (${r.attending ? 'တက်ရောက်မည်' : 'မတက်ရောက်နိုင်'} · ${r.guestCount} ဦး) ${r.phone ? '📞 ' + r.phone : ''}`,
+      .map((r) =>
+        t('• {0} ({1} · {2} ဦး) {3}', [
+          r.guestName,
+          r.attending ? t('တက်ရောက်မည်') : t('မတက်ရောက်နိုင်'),
+          r.guestCount,
+          r.phone ? '📞 ' + r.phone : '',
+        ]),
       )
       .join('\n')
     try {
@@ -237,18 +341,17 @@ export function EventFields({
   // Auto-migrate any anniversary leftover samples or non-year duration in birthday cards
   useEffect(() => {
     if (!isBirthday || !isBirthdayTimelineEnabled) return
-    const hasAnniversarySample =
-      anniversary.timeline?.some(
-        (item) =>
-          item.id === 't-1' ||
-          item.id === 't-2' ||
-          item.title === 'ပထမဆုံး တွေ့ဆုံခြင်း' ||
-          item.title === 'လက်တွဲခရီး ၁ နှစ်ပြည့်',
-      )
+    const hasAnniversarySample = anniversary.timeline?.some(
+      (item) =>
+        item.id === 't-1' ||
+        item.id === 't-2' ||
+        item.title === t('ပထမဆုံး တွေ့ဆုံခြင်း') ||
+        item.title === t('လက်တွဲခရီး ၁ နှစ်ပြည့်'),
+    )
     const hasNonYearDuration =
       Boolean(anniversary.durationText) &&
-      (anniversary.durationText!.includes('လ') ||
-        anniversary.durationText!.includes('ရက်'))
+      (anniversary.durationText!.includes(t('လ')) ||
+        anniversary.durationText!.includes(t('ရက်')))
     const hasDate = Boolean(anniversary.date || anniversary.rawDate)
 
     if (hasAnniversarySample || hasNonYearDuration || hasDate) {
@@ -267,20 +370,14 @@ export function EventFields({
             yearsCount: cleanYears,
             monthsValue: 0,
             daysValue: 0,
-            durationText: `${toMyanmarDigits(cleanYears)} နှစ်ပြည့်`,
+            durationText: t('{0} နှစ်ပြည့်', [toMyanmarDigits(cleanYears)]),
             date: '',
             rawDate: '',
           },
         },
       })
     }
-  }, [
-    isBirthday,
-    isBirthdayTimelineEnabled,
-    anniversary,
-    card,
-    onChange,
-  ])
+  }, [isBirthday, isBirthdayTimelineEnabled, anniversary, card, onChange])
 
   // Duration calculations and Alarm state
   function getFormattedDuration(
@@ -290,18 +387,23 @@ export function EventFields({
     days: number,
   ): string {
     if (mode === 'days') {
-      return days > 0 ? `${toMyanmarDigits(days)} ရက်မြောက်နေ့` : '၀ ရက်'
+      return days > 0
+        ? t('{0} ရက်မြောက်နေ့', [toMyanmarDigits(days)])
+        : t('၀ ရက်')
     }
     if (years > 0 && months > 0) {
-      return `${toMyanmarDigits(years)} နှစ် ${toMyanmarDigits(months)} လ`
+      return t('{0} နှစ် {1} လ', [
+        toMyanmarDigits(years),
+        toMyanmarDigits(months),
+      ])
     }
     if (years > 0 && months === 0) {
-      return `${toMyanmarDigits(years)} နှစ်ပြည့်`
+      return t('{0} နှစ်ပြည့်', [toMyanmarDigits(years)])
     }
     if (years === 0 && months > 0) {
-      return `${toMyanmarDigits(months)} လပြည့်`
+      return t('{0} လပြည့်', [toMyanmarDigits(months)])
     }
-    return '၀ လ'
+    return t('၀ လ')
   }
 
   const displayMode = anniversary.displayMode || 'years-months'
@@ -408,7 +510,7 @@ export function EventFields({
     }
 
     const newText = isBirthday
-      ? `${toMyanmarDigits(y)} နှစ်ပြည့်`
+      ? t('{0} နှစ်ပြည့်', [toMyanmarDigits(y)])
       : getFormattedDuration(displayMode, y, m, d)
 
     updateAnniversary({
@@ -441,7 +543,7 @@ export function EventFields({
     }
 
     const newText = isBirthday
-      ? `${toMyanmarDigits(y)} နှစ်ပြည့်`
+      ? t('{0} နှစ်ပြည့်', [toMyanmarDigits(y)])
       : getFormattedDuration(displayMode, y, m, d)
 
     updateAnniversary({
@@ -469,11 +571,11 @@ export function EventFields({
     return (
       <div className="fields">
         <p className="field-hint">
-          ဒီကတ်သည် <strong>{card.occasion}</strong> ပုံစံ ဖြစ်နေပါသည်။
-          မင်္ဂလာပွဲရက်စွဲ၊ ခန်းမနေရာ၊ Google Maps၊ RSVP ဧည့်စာရင်း သို့မဟုတ်
-          နှစ်ပတ်လည် / မွေးနေ့ Timeline အသုံးပြုလိုပါက အပေါ်က “စာသား” အဆင့်တွင်
-          အထိမ်းအမှတ်ကို “မင်္ဂလာဖိတ်စာ”၊ “နှစ်ပတ်လည်” သို့မဟုတ် “မွေးနေ့” အဖြစ်
-          ပြောင်းလဲပေးပါ။
+          {t('ဒီကတ်သည်')}
+          <strong>{card.occasion}</strong>{' '}
+          {t(
+            'ပုံစံ ဖြစ်နေပါသည်။ မင်္ဂလာပွဲရက်စွဲ၊ ခန်းမနေရာ၊ Google Maps၊ RSVP ဧည့်စာရင်း သို့မဟုတ် နှစ်ပတ်လည် / မွေးနေ့ Timeline အသုံးပြုလိုပါက အပေါ်က “စာသား” အဆင့်တွင် အထိမ်းအမှတ်ကို “မင်္ဂလာဖိတ်စာ”၊ “နှစ်ပတ်လည်” သို့မဟုတ် “မွေးနေ့” အဖြစ် ပြောင်းလဲပေးပါ။',
+          )}
         </p>
       </div>
     )
@@ -489,65 +591,66 @@ export function EventFields({
               className={`filter-pill ${activeTab === 'details' ? 'active' : ''}`}
               onClick={() => setActiveTab('details')}
             >
-              <Calendar size={14} /> မင်္ဂလာပွဲ အချက်အလက်
+              <Calendar size={14} /> {t('မင်္ဂလာပွဲ အချက်အလက်')}
             </button>
             <button
               type="button"
               className={`filter-pill ${activeTab === 'rsvp' ? 'active' : ''}`}
               onClick={() => setActiveTab('rsvp')}
             >
-              <Users size={14} /> ဧည့်သည်စာရင်း / RSVP ({rsvps.length})
+              <Users size={14} /> {t('ဧည့်သည်စာရင်း / RSVP (')}
+              {rsvps.length})
             </button>
           </div>
 
           {activeTab === 'details' && (
             <div className="event-form-group">
               <label>
-                မင်္ဂလာရက်စွဲ
+                {t('မင်္ဂလာရက်စွဲ')}
                 <input
                   type="text"
                   maxLength={80}
-                  placeholder="ဥပမာ — ၂၀၂၆ ခုနှစ်၊ နိုဝင်ဘာလ ၂၈ ရက်"
+                  placeholder={t('ဥပမာ — ၂၀၂၆ ခုနှစ်၊ နိုဝင်ဘာလ ၂၈ ရက်')}
                   value={wedding.date}
                   onChange={(e) => updateWedding({ date: e.target.value })}
                 />
               </label>
 
               <label>
-                အချိန်
+                {t('အချိန်')}
                 <input
                   type="text"
                   maxLength={80}
-                  placeholder="ဥပမာ — နံနက် ၉:၀၀ နာရီ မှ ၁၁:၀၀ နာရီထိ"
+                  placeholder={t('ဥပမာ — နံနက် ၉:၀၀ နာရီ မှ ၁၁:၀၀ နာရီထိ')}
                   value={wedding.time}
                   onChange={(e) => updateWedding({ time: e.target.value })}
                 />
               </label>
 
               <label>
-                မင်္ဂလာခန်းမ / နေရာ
+                {t('မင်္ဂလာခန်းမ / နေရာ')}
                 <input
                   type="text"
                   maxLength={160}
-                  placeholder="ဥပမာ — သုဝဏ္ဏဘူမိ Event Park"
+                  placeholder={t('ဥပမာ — သုဝဏ္ဏဘူမိ Event Park')}
                   value={wedding.venue}
                   onChange={(e) => updateWedding({ venue: e.target.value })}
                 />
               </label>
 
               <label>
-                မြို့နယ် / လိပ်စာ
+                {t('မြို့နယ် / လိပ်စာ')}
                 <input
                   type="text"
                   maxLength={160}
-                  placeholder="ဥပမာ — သုဝဏ္ဏ၊ ရန်ကုန်မြို့"
+                  placeholder={t('ဥပမာ — သုဝဏ္ဏ၊ ရန်ကုန်မြို့')}
                   value={wedding.location}
                   onChange={(e) => updateWedding({ location: e.target.value })}
                 />
               </label>
 
               <label>
-                Google Maps လင့်ခ်
+                {t('Google Maps လင့်ခ်')}
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <input
                     type="url"
@@ -562,7 +665,7 @@ export function EventFields({
                       href={wedding.mapUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      title="Google Maps စမ်းဖွင့်ကြည့်မယ်"
+                      title={t('Google Maps စမ်းဖွင့်ကြည့်မယ်')}
                       style={{ padding: '0 12px' }}
                     >
                       <ExternalLink size={14} />
@@ -570,8 +673,9 @@ export function EventFields({
                   )}
                 </div>
                 <small className="field-hint">
-                  Google Maps မှ Link ထည့်ပေးထားပါက ဖိတ်ကြားခံရသူ
-                  တိုက်ရိုက်လမ်းညွှန် ကြည့်ရှုနိုင်ပါမည်။
+                  {t(
+                    'Google Maps မှ Link ထည့်ပေးထားပါက ဖိတ်ကြားခံရသူ တိုက်ရိုက်လမ်းညွှန် ကြည့်ရှုနိုင်ပါမည်။',
+                  )}
                 </small>
               </label>
 
@@ -579,7 +683,7 @@ export function EventFields({
                 className="palette-preset"
                 style={{ marginTop: '16px' }}
               >
-                <legend>RSVP ဧည့်သည်တုံ့ပြန်မှု စနစ်</legend>
+                <legend>{t('RSVP ဧည့်သည်တုံ့ပြန်မှု စနစ်')}</legend>
                 <label
                   style={{
                     display: 'flex',
@@ -595,17 +699,17 @@ export function EventFields({
                       updateWedding({ rsvpEnabled: e.target.checked })
                     }
                   />
-                  <span>ဧည့်သည်များထံမှ RSVP လက်ခံမှုကို ဖွင့်မည်</span>
+                  <span>{t('ဧည့်သည်များထံမှ RSVP လက်ခံမှုကို ဖွင့်မည်')}</span>
                 </label>
 
                 {wedding.rsvpEnabled && (
                   <>
                     <label style={{ marginTop: '10px' }}>
-                      RSVP ပိတ်မည့်ရက် (Deadline)
+                      {t('RSVP ပိတ်မည့်ရက် (Deadline)')}
                       <input
                         type="text"
                         maxLength={80}
-                        placeholder="ဥပမာ — နိုဝင်ဘာလ ၂၀ ရက်မတိုင်မီ"
+                        placeholder={t('ဥပမာ — နိုဝင်ဘာလ ၂၀ ရက်မတိုင်မီ')}
                         value={wedding.rsvpDeadline}
                         onChange={(e) =>
                           updateWedding({ rsvpDeadline: e.target.value })
@@ -614,11 +718,11 @@ export function EventFields({
                     </label>
 
                     <label style={{ marginTop: '10px' }}>
-                      ဆက်သွယ်ရန် ဖုန်းနံပါတ်
+                      {t('ဆက်သွယ်ရန် ဖုန်းနံပါတ်')}
                       <input
                         type="text"
                         maxLength={60}
-                        placeholder="ဥပမာ — ၀၉-၁၂၃၄၅၆၇၈၉"
+                        placeholder={t('ဥပမာ — ၀၉-၁၂၃၄၅၆၇၈၉')}
                         value={wedding.rsvpPhone}
                         onChange={(e) =>
                           updateWedding({ rsvpPhone: e.target.value })
@@ -633,18 +737,42 @@ export function EventFields({
 
           {activeTab === 'rsvp' && (
             <div className="rsvp-management">
+              <button
+                type="button"
+                className="button secondary"
+                disabled={rsvpLoading}
+                onClick={() => setRsvpRefresh((n) => n + 1)}
+              >
+                {rsvpLoading ? t('စာရင်းဖတ်နေပါတယ်…') : t('စာရင်း ပြန်ဖတ်မယ်')}
+              </button>
+              {rsvpError && (
+                <p role="alert" className="music-error">
+                  {t(rsvpError ?? '')}
+                </p>
+              )}
+              <p className="field-hint">
+                {t(
+                  'Published link က RSVP များကို cloud မှ ဖတ်ပါမယ်။ Preview မှ စမ်းပို့ထားတာတွေက ဒီ browser ထဲမှာပဲ ရှိပါမယ်။',
+                )}
+              </p>
               <div className="rsvp-summary-badges">
                 <div className="rsvp-badge badge-attending">
-                  <span className="badge-count">{attendingCount} ဦး</span>
-                  <span className="badge-label">တက်ရောက်မည်</span>
+                  <span className="badge-count">
+                    {attendingCount} {t('ဦး')}
+                  </span>
+                  <span className="badge-label">{t('တက်ရောက်မည်')}</span>
                 </div>
                 <div className="rsvp-badge badge-declined">
-                  <span className="badge-count">{declineCount} ဦး</span>
-                  <span className="badge-label">မတက်ရောက်နိုင်</span>
+                  <span className="badge-count">
+                    {declineCount} {t('ဦး')}
+                  </span>
+                  <span className="badge-label">{t('မတက်ရောက်နိုင်')}</span>
                 </div>
                 <div className="rsvp-badge badge-total">
-                  <span className="badge-count">{rsvps.length} ခု</span>
-                  <span className="badge-label">စုစုပေါင်း RSVP</span>
+                  <span className="badge-count">
+                    {rsvps.length} {t('ခု')}
+                  </span>
+                  <span className="badge-label">{t('စုစုပေါင်း RSVP')}</span>
                 </div>
               </div>
 
@@ -658,7 +786,7 @@ export function EventFields({
                     className="button secondary"
                     onClick={handleDownloadCsv}
                   >
-                    <Download size={14} /> CSV ဒေါင်းလုဒ်ယူမယ်
+                    <Download size={14} /> {t('CSV ဒေါင်းလုဒ်ယူမယ်')}
                   </button>
                   <button
                     type="button"
@@ -666,7 +794,7 @@ export function EventFields({
                     onClick={() => void handleCopyList()}
                   >
                     {copied ? <Check size={14} /> : <Copy size={14} />}
-                    {copied ? 'ကူးပြီးပါပြီ' : 'စာရင်းကူးမယ်'}
+                    {copied ? t('ကူးပြီးပါပြီ') : t('စာရင်းကူးမယ်')}
                   </button>
                   <button
                     type="button"
@@ -677,7 +805,7 @@ export function EventFields({
                       color: 'var(--error, #ef4444)',
                     }}
                   >
-                    <Trash2 size={14} /> အားလုံးရှင်းမယ်
+                    <Trash2 size={14} /> {t('အားလုံးရှင်းမယ်')}
                   </button>
                 </div>
               )}
@@ -687,13 +815,19 @@ export function EventFields({
                   className="field-hint"
                   style={{ textAlign: 'center', padding: '24px 0' }}
                 >
-                  ဧည့်သည်များထံမှ RSVP မရရှိသေးပါ။ Receiver link သို့မဟုတ်
-                  Preview မှ စမ်းသပ်ပေးပို့နိုင်ပါသည်။
+                  {t(
+                    'ဧည့်သည်များထံမှ RSVP မရရှိသေးပါ။ Publish link ကို ဧည့်သည်များထံ မျှဝေပေးပါ။',
+                  )}
                 </p>
               ) : (
                 <ul className="rsvp-list">
                   {rsvps.map((r) => (
                     <li key={r.id} className="rsvp-item">
+                      {!r.cloud && (
+                        <span className="field-hint">
+                          {t('Preview စမ်းသပ်မှု · ဒီ browser ထဲမှ')}
+                        </span>
+                      )}
                       <div className="rsvp-item-header">
                         <strong>{r.guestName}</strong>
                         <span
@@ -701,12 +835,12 @@ export function EventFields({
                         >
                           {r.attending ? (
                             <>
-                              <Check size={12} /> တက်ရောက်မည် ({r.guestCount}{' '}
-                              ဦး)
+                              <Check size={12} /> {t('တက်ရောက်မည် (')}
+                              {r.guestCount} {t('ဦး)')}
                             </>
                           ) : (
                             <>
-                              <X size={12} /> မတက်ရောက်နိုင်ပါ
+                              <X size={12} /> {t('မတက်ရောက်နိုင်ပါ')}
                             </>
                           )}
                         </span>
@@ -723,7 +857,7 @@ export function EventFields({
                           type="button"
                           className="icon-button"
                           onClick={() => setRsvpToDelete(r.id)}
-                          title="ဖျက်မယ်"
+                          title={t('ဖျက်မယ်')}
                         >
                           <Trash2 size={13} />
                         </button>
@@ -749,7 +883,7 @@ export function EventFields({
                 color: 'var(--ink, #1e293b)',
               }}
             >
-              မွေးနေ့ အမှတ်တရ Timeline ထည့်သွင်းမည်
+              {t('မွေးနေ့ အမှတ်တရ Timeline ထည့်သွင်းမည်')}
             </strong>
             <p
               style={{
@@ -759,9 +893,9 @@ export function EventFields({
                 lineHeight: 1.5,
               }}
             >
-              လွန်ခဲ့သော နှစ်များက ကျင်းပခဲ့သော မွေးနေ့ပုံရိပ်များ၊ အမှတ်တရ
-              မှတ်တမ်းများနှင့် ရက်စွဲများကို Timeline အနေဖြင့် ပြသလိုပါက
-              ဖွင့်ပေးပါ။
+              {t(
+                'လွန်ခဲ့သော နှစ်များက ကျင်းပခဲ့သော မွေးနေ့ပုံရိပ်များ၊ အမှတ်တရ မှတ်တမ်းများနှင့် ရက်စွဲများကို Timeline အနေဖြင့် ပြသလိုပါက ဖွင့်ပေးပါ။',
+              )}
             </p>
           </div>
           <label
@@ -785,12 +919,13 @@ export function EventFields({
                       (item) =>
                         item.id === 't-1' ||
                         item.id === 't-2' ||
-                        item.title === 'ပထမဆုံး တွေ့ဆုံခြင်း',
+                        item.title === t('ပထမဆုံး တွေ့ဆုံခြင်း'),
                     )
                   const timeline = hasAnniversarySample
                     ? createBirthdayTimelineItems()
                     : anniversary.timeline
-                  const y = anniversary.yearsValue ?? anniversary.yearsCount ?? 1
+                  const y =
+                    anniversary.yearsValue ?? anniversary.yearsCount ?? 1
 
                   updateAnniversary({
                     enabled: true,
@@ -798,7 +933,7 @@ export function EventFields({
                     yearsCount: y,
                     monthsValue: 0,
                     daysValue: 0,
-                    durationText: `${toMyanmarDigits(y)} နှစ်ပြည့်`,
+                    durationText: t('{0} နှစ်ပြည့်', [toMyanmarDigits(y)]),
                     date: '',
                     rawDate: '',
                     timeline,
@@ -840,7 +975,7 @@ export function EventFields({
                 color: 'var(--ink, #1e293b)',
               }}
             >
-              နှစ်ပတ်လည် အမှတ်တရ Timeline ထည့်သွင်းမည်
+              {t('နှစ်ပတ်လည် အမှတ်တရ Timeline ထည့်သွင်းမည်')}
             </strong>
             <p
               style={{
@@ -850,8 +985,9 @@ export function EventFields({
                 lineHeight: 1.5,
               }}
             >
-              နှစ်ပတ်လည်သက်တမ်းနှင့် အတူဖြတ်သန်းခဲ့သော အမှတ်တရ Timeline ကို
-              ပြသလိုပါက ဖွင့်ပေးပါ။
+              {t(
+                'နှစ်ပတ်လည်သက်တမ်းနှင့် အတူဖြတ်သန်းခဲ့သော အမှတ်တရ Timeline ကို ပြသလိုပါက ဖွင့်ပေးပါ။',
+              )}
             </p>
           </div>
           <label
@@ -879,12 +1015,18 @@ export function EventFields({
         </div>
       )}
       {isAnniversary && !isAnniversaryTimelineEnabled && (
-        <p className="field-hint" style={{ marginTop: '-4px', marginBottom: '16px' }}>
-          💡 Timeline မထည့်လိုပါက ပိတ်ထားနိုင်ပါသည်။ ပြင်ဆင်ထားသော အချက်အလက်များ မပျောက်ပျက်ဘဲ ဆက်လက် သိမ်းဆည်းထားပေးပါသည်။
+        <p
+          className="field-hint"
+          style={{ marginTop: '-4px', marginBottom: '16px' }}
+        >
+          {t(
+            '💡 Timeline မထည့်လိုပါက ပိတ်ထားနိုင်ပါသည်။ ပြင်ဆင်ထားသော အချက်အလက်များ မပျောက်ပျက်ဘဲ ဆက်လက် သိမ်းဆည်းထားပေးပါသည်။',
+          )}
         </p>
       )}
 
-      {((isAnniversary && isAnniversaryTimelineEnabled) || isBirthdayTimelineEnabled) && (
+      {((isAnniversary && isAnniversaryTimelineEnabled) ||
+        isBirthdayTimelineEnabled) && (
         <div className="anniversary-form-group">
           {/* 1. Date Picker with Auto-calc (Anniversary only) */}
           {!isBirthday && isAnniversary && (
@@ -901,11 +1043,16 @@ export function EventFields({
                   <select
                     className="date-dropdown-select"
                     value={rawDate ? parsedDate.day : ''}
-                    onChange={(e) => handleDropdownChange('day', e.target.value)}
-                    aria-label="ရက် ရွေးပါ"
+                    onChange={(e) =>
+                      handleDropdownChange('day', e.target.value)
+                    }
+                    aria-label={t('ရက် ရွေးပါ')}
                   >
-                    {!rawDate && <option value="">ရွေးပါ</option>}
-                    {Array.from({ length: daysInCurrentMonth }, (_, i) => i + 1).map((d) => (
+                    {!rawDate && <option value="">{t('ရွေးပါ')}</option>}
+                    {Array.from(
+                      { length: daysInCurrentMonth },
+                      (_, i) => i + 1,
+                    ).map((d) => (
                       <option key={d} value={d}>
                         {d}
                       </option>
@@ -919,10 +1066,12 @@ export function EventFields({
                   <select
                     className="date-dropdown-select"
                     value={rawDate ? parsedDate.month : ''}
-                    onChange={(e) => handleDropdownChange('month', e.target.value)}
-                    aria-label="လ ရွေးပါ"
+                    onChange={(e) =>
+                      handleDropdownChange('month', e.target.value)
+                    }
+                    aria-label={t('လ ရွေးပါ')}
                   >
-                    {!rawDate && <option value="">ရွေးပါ</option>}
+                    {!rawDate && <option value="">{t('ရွေးပါ')}</option>}
                     {ENGLISH_MONTHS.map((name, i) => (
                       <option key={name} value={i + 1}>
                         {name}
@@ -937,10 +1086,12 @@ export function EventFields({
                   <select
                     className="date-dropdown-select"
                     value={rawDate ? parsedDate.year : ''}
-                    onChange={(e) => handleDropdownChange('year', e.target.value)}
-                    aria-label="ခုနှစ် ရွေးပါ"
+                    onChange={(e) =>
+                      handleDropdownChange('year', e.target.value)
+                    }
+                    aria-label={t('ခုနှစ် ရွေးပါ')}
                   >
-                    {!rawDate && <option value="">ရွေးပါ</option>}
+                    {!rawDate && <option value="">{t('ရွေးပါ')}</option>}
                     {yearsList.map((y: number) => (
                       <option key={y} value={y}>
                         {y}
@@ -963,7 +1114,7 @@ export function EventFields({
                 marginBottom: '6px',
               }}
             >
-              {isBirthday ? 'မွေးနေ့' : 'နှစ်ပတ်လည်'}
+              {isBirthday ? t('မွေးနေ့') : t('နှစ်ပတ်လည်')}
             </span>
 
             <div className="alarm-counter-container">
@@ -975,14 +1126,14 @@ export function EventFields({
                     className={`alarm-mode-btn ${displayMode === 'years-months' ? 'active' : ''}`}
                     onClick={() => handleModeChange('years-months')}
                   >
-                    နှစ် နှင့် လ
+                    {t('နှစ် နှင့် လ')}
                   </button>
                   <button
                     type="button"
                     className={`alarm-mode-btn ${displayMode === 'days' ? 'active' : ''}`}
                     onClick={() => handleModeChange('days')}
                   >
-                    ရက်ပေါင်း
+                    {t('ရက်ပေါင်း')}
                   </button>
                 </div>
               )}
@@ -999,8 +1150,8 @@ export function EventFields({
                       type="button"
                       className="alarm-step-btn"
                       onClick={() => handleStep('years', 1)}
-                      aria-label="၁ နှစ် တိုးမည်"
-                      title="၁ နှစ် တိုးမည်"
+                      aria-label={t('၁ နှစ် တိုးမည်')}
+                      title={t('၁ နှစ် တိုးမည်')}
                     >
                       <ChevronUp size={16} />
                     </button>
@@ -1021,8 +1172,8 @@ export function EventFields({
                       type="button"
                       className="alarm-step-btn"
                       onClick={() => handleStep('years', -1)}
-                      aria-label="၁ နှစ် လျှော့မည်"
-                      title="၁ နှစ် လျှော့မည်"
+                      aria-label={t('၁ နှစ် လျှော့မည်')}
+                      title={t('၁ နှစ် လျှော့မည်')}
                     >
                       <ChevronDown size={16} />
                     </button>
@@ -1036,8 +1187,8 @@ export function EventFields({
                         type="button"
                         className="alarm-step-btn"
                         onClick={() => handleStep('years', 1)}
-                        aria-label="၁ နှစ် တိုးမည်"
-                        title="၁ နှစ် တိုးမည်"
+                        aria-label={t('၁ နှစ် တိုးမည်')}
+                        title={t('၁ နှစ် တိုးမည်')}
                       >
                         <ChevronUp size={16} />
                       </button>
@@ -1058,8 +1209,8 @@ export function EventFields({
                         type="button"
                         className="alarm-step-btn"
                         onClick={() => handleStep('years', -1)}
-                        aria-label="၁ နှစ် လျှော့မည်"
-                        title="၁ နှစ် လျှော့မည်"
+                        aria-label={t('၁ နှစ် လျှော့မည်')}
+                        title={t('၁ နှစ် လျှော့မည်')}
                       >
                         <ChevronDown size={16} />
                       </button>
@@ -1074,8 +1225,8 @@ export function EventFields({
                         type="button"
                         className="alarm-step-btn"
                         onClick={() => handleStep('months', 1)}
-                        aria-label="၁ လ တိုးမည်"
-                        title="၁ လ တိုးမည်"
+                        aria-label={t('၁ လ တိုးမည်')}
+                        title={t('၁ လ တိုးမည်')}
                       >
                         <ChevronUp size={16} />
                       </button>
@@ -1096,8 +1247,8 @@ export function EventFields({
                         type="button"
                         className="alarm-step-btn"
                         onClick={() => handleStep('months', -1)}
-                        aria-label="၁ လ လျှော့မည်"
-                        title="၁ လ လျှော့မည်"
+                        aria-label={t('၁ လ လျှော့မည်')}
+                        title={t('၁ လ လျှော့မည်')}
                       >
                         <ChevronDown size={16} />
                       </button>
@@ -1111,8 +1262,8 @@ export function EventFields({
                       type="button"
                       className="alarm-step-btn"
                       onClick={() => handleStep('days', 10)}
-                      aria-label="၁၀ ရက် တိုးမည်"
-                      title="၁၀ ရက် တိုးမည်"
+                      aria-label={t('၁၀ ရက် တိုးမည်')}
+                      title={t('၁၀ ရက် တိုးမည်')}
                     >
                       <ChevronUp size={16} />
                     </button>
@@ -1133,8 +1284,8 @@ export function EventFields({
                       type="button"
                       className="alarm-step-btn"
                       onClick={() => handleStep('days', -10)}
-                      aria-label="၁၀ ရက် လျှော့မည်"
-                      title="၁၀ ရက် လျှော့မည်"
+                      aria-label={t('၁၀ ရက် လျှော့မည်')}
+                      title={t('၁၀ ရက် လျှော့မည်')}
                     >
                       <ChevronDown size={16} />
                     </button>
@@ -1153,7 +1304,7 @@ export function EventFields({
                     type="button"
                     className="button secondary"
                     onClick={handleRecalculateToToday}
-                    title="ယနေ့ရက်စွဲဖြင့် အလိုအလျောက် ပြန်လည်တွက်ချက်မည်"
+                    title={t('ယနေ့ရက်စွဲဖြင့် အလိုအလျောက် ပြန်လည်တွက်ချက်မည်')}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -1162,7 +1313,7 @@ export function EventFields({
                       padding: '6px 12px',
                     }}
                   >
-                    <RotateCcw size={13} /> ယနေ့အထိ ပြန်တွက်မည်
+                    <RotateCcw size={13} /> {t('ယနေ့အထိ ပြန်တွက်မည်')}
                   </button>
                 )}
               </div>
@@ -1172,19 +1323,21 @@ export function EventFields({
           {/* 3. Timeline Builder */}
           <fieldset className="palette-preset" style={{ marginTop: '18px' }}>
             <legend>
-              {isBirthday ? 'မွေးနေ့ အမှတ်တရ Timeline' : 'အမှတ်တရ Timeline'}
+              {isBirthday
+                ? t('မွေးနေ့ အမှတ်တရ Timeline')
+                : t('အမှတ်တရ Timeline')}
             </legend>
 
             <div className="timeline-add-box">
               <label>
-                အချိန်ကာလ / ခုနှစ်
+                {t('အချိန်ကာလ / ခုနှစ်')}
                 <input
                   type="text"
                   maxLength={40}
                   placeholder={
                     isBirthday
-                      ? 'ဥပမာ — ၁ နှစ်ပြည့် သို့မဟုတ် အသက် ၁၈ နှစ်'
-                      : 'ဥပမာ — ၂၀၂၁ ခုနှစ် သို့မဟုတ် စတင်တွေ့ဆုံချိန်'
+                      ? t('ဥပမာ — ၁ နှစ်ပြည့် သို့မဟုတ် အသက် ၁၈ နှစ်')
+                      : t('ဥပမာ — ၂၀၂၁ ခုနှစ် သို့မဟုတ် စတင်တွေ့ဆုံချိန်')
                   }
                   value={timelineYear}
                   onChange={(e) => setTimelineYear(e.target.value)}
@@ -1192,14 +1345,14 @@ export function EventFields({
               </label>
 
               <label>
-                Timeline ခေါင်းစဉ်
+                {t('Timeline ခေါင်းစဉ်')}
                 <input
                   type="text"
                   maxLength={100}
                   placeholder={
                     isBirthday
-                      ? 'ဥပမာ — ပထမဆုံး မွေးနေ့ပွဲ အမှတ်တရ'
-                      : 'ဥပမာ — ပထမဆုံး ခရီးအတူသွားခြင်း'
+                      ? t('ဥပမာ — ပထမဆုံး မွေးနေ့ပွဲ အမှတ်တရ')
+                      : t('ဥပမာ — ပထမဆုံး ခရီးအတူသွားခြင်း')
                   }
                   value={timelineTitle}
                   onChange={(e) => setTimelineTitle(e.target.value)}
@@ -1207,14 +1360,16 @@ export function EventFields({
               </label>
 
               <label>
-                အမှတ်တရ စာသားများ
+                {t('အမှတ်တရ စာသားများ')}
                 <textarea
                   maxLength={400}
                   rows={3}
                   placeholder={
                     isBirthday
-                      ? 'ဒီမွေးနေ့မှာ ချစ်ခင်ရသူတွေနဲ့ ပျော်ရွှင်စွာ ဖြတ်သန်းခဲ့ရတဲ့ အမှတ်တရလေးတွေကို ရေးသားပါ…'
-                      : 'ဒီအချိန်ကာလရဲ့ အမှတ်တရလေးတွေကို ရေးသားပါ…'
+                      ? t(
+                          'ဒီမွေးနေ့မှာ ချစ်ခင်ရသူတွေနဲ့ ပျော်ရွှင်စွာ ဖြတ်သန်းခဲ့ရတဲ့ အမှတ်တရလေးတွေကို ရေးသားပါ…',
+                        )
+                      : t('ဒီအချိန်ကာလရဲ့ အမှတ်တရလေးတွေကို ရေးသားပါ…')
                   }
                   value={timelineDesc}
                   onChange={(e) => setTimelineDesc(e.target.value)}
@@ -1229,7 +1384,7 @@ export function EventFields({
                   className="field-hint"
                   style={{ display: 'block', marginBottom: '6px' }}
                 >
-                  အမှတ်တရ ဓာတ်ပုံ
+                  {t('အမှတ်တရ ဓာတ်ပုံ')}
                 </span>
                 {timelinePhoto ? (
                   <div
@@ -1246,7 +1401,7 @@ export function EventFields({
                   >
                     <img
                       src={timelinePhoto}
-                      alt="ရွေးချယ်ထားသော ပုံ"
+                      alt={t('ရွေးချယ်ထားသော ပုံ')}
                       style={{
                         width: '48px',
                         height: '48px',
@@ -1257,7 +1412,7 @@ export function EventFields({
                     <span
                       style={{ fontSize: '12px', color: 'var(--ink-soft)' }}
                     >
-                      ဓာတ်ပုံ ရွေးချယ်ပြီးပါပြီ
+                      {t('ဓာတ်ပုံ ရွေးချယ်ပြီးပါပြီ')}
                     </span>
                     <button
                       type="button"
@@ -1298,7 +1453,9 @@ export function EventFields({
                           setTimelinePhoto(src)
                         } catch (err) {
                           alert(
-                            err instanceof Error ? err.message : 'ပုံထည့်မရပါ။',
+                            err instanceof Error
+                              ? err.message
+                              : t('ပုံထည့်မရပါ။'),
                           )
                         } finally {
                           setCompressing(false)
@@ -1317,27 +1474,35 @@ export function EventFields({
                 onClick={addTimelineItem}
                 style={{ marginTop: '8px' }}
               >
-                <Plus size={14} /> Timeline ထဲ ထည့်မယ်
+                <Plus size={14} /> {t('Timeline ထဲ ထည့်မယ်')}
               </button>
             </div>
 
             {/* Timeline Colors Section */}
-            <div className="timeline-colors-section" style={{ marginTop: '16px' }}>
+            <div
+              className="timeline-colors-section"
+              style={{ marginTop: '16px' }}
+            >
               <ColorPaletteFields
                 colors={anniversary.colors ?? card.appearance.colors}
                 onChangeColors={(newColors) =>
                   updateAnniversary({ colors: newColors })
                 }
                 isCustomized={Boolean(anniversary.colors)}
-                onResetToDefault={() => updateAnniversary({ colors: undefined })}
-                legend="Timeline အရောင်တွဲများ"
-                resetButtonText="Cover အရောင်အတိုင်းထားမယ်"
+                onResetToDefault={() =>
+                  updateAnniversary({ colors: undefined })
+                }
+                legend={t('Timeline အရောင်တွဲများ')}
+                resetButtonText={t('Cover အရောင်အတိုင်းထားမယ်')}
                 showCustomPickers={true}
               />
             </div>
 
             {/* Timeline Typography Section */}
-            <div className="timeline-typography-section" style={{ marginTop: '14px' }}>
+            <div
+              className="timeline-typography-section"
+              style={{ marginTop: '14px' }}
+            >
               <TextStyleFields
                 heading={{
                   ...card.appearance.heading,
@@ -1364,9 +1529,9 @@ export function EventFields({
                     body: undefined,
                   })
                 }
-                legend="Timeline စာလုံးပုံစံ ပြင်မယ်"
-                headingLabel="ခေါင်းစဉ်"
-                bodyLabel="စာသား"
+                legend={t('Timeline စာလုံးပုံစံ ပြင်မယ်')}
+                headingLabel={t('ခေါင်းစဉ်')}
+                bodyLabel={t('စာသား')}
               />
             </div>
 
@@ -1408,14 +1573,16 @@ export function EventFields({
                         }}
                       >
                         <label>
-                          အချိန်ကာလ / ခုနှစ်
+                          {t('အချိန်ကာလ / ခုနှစ်')}
                           <input
                             type="text"
                             maxLength={40}
                             placeholder={
                               isBirthday
-                                ? 'ဥပမာ — ၁ နှစ်ပြည့် သို့မဟုတ် အသက် ၁၈ နှစ်'
-                                : 'ဥပမာ — ၂၀၂၁ ခုနှစ် သို့မဟုတ် စတင်တွေ့ဆုံချိန်'
+                                ? t('ဥပမာ — ၁ နှစ်ပြည့် သို့မဟုတ် အသက် ၁၈ နှစ်')
+                                : t(
+                                    'ဥပမာ — ၂၀၂၁ ခုနှစ် သို့မဟုတ် စတင်တွေ့ဆုံချိန်',
+                                  )
                             }
                             value={editYear}
                             onChange={(e) => setEditYear(e.target.value)}
@@ -1431,14 +1598,14 @@ export function EventFields({
                         </label>
 
                         <label>
-                          Timeline ခေါင်းစဉ်
+                          {t('Timeline ခေါင်းစဉ်')}
                           <input
                             type="text"
                             maxLength={100}
                             placeholder={
                               isBirthday
-                                ? 'ဥပမာ — ပထမဆုံး မွေးနေ့ပွဲ အမှတ်တရ'
-                                : 'ဥပမာ — ပထမဆုံး ခရီးအတူသွားခြင်း'
+                                ? t('ဥပမာ — ပထမဆုံး မွေးနေ့ပွဲ အမှတ်တရ')
+                                : t('ဥပမာ — ပထမဆုံး ခရီးအတူသွားခြင်း')
                             }
                             value={editTitle}
                             onChange={(e) => setEditTitle(e.target.value)}
@@ -1454,14 +1621,16 @@ export function EventFields({
                         </label>
 
                         <label>
-                          အမှတ်တရ စာသားများ
+                          {t('အမှတ်တရ စာသားများ')}
                           <textarea
                             maxLength={400}
                             rows={3}
                             placeholder={
                               isBirthday
-                                ? 'ဒီမွေးနေ့မှာ ချစ်ခင်ရသူတွေနဲ့ ပျော်ရွှင်စွာ ဖြတ်သန်းခဲ့ရတဲ့ အမှတ်တရလေးတွေကို ရေးသားပါ…'
-                                : 'ဒီအချိန်ကာလရဲ့ အမှတ်တရလေးတွေကို ရေးသားပါ…'
+                                ? t(
+                                    'ဒီမွေးနေ့မှာ ချစ်ခင်ရသူတွေနဲ့ ပျော်ရွှင်စွာ ဖြတ်သန်းခဲ့ရတဲ့ အမှတ်တရလေးတွေကို ရေးသားပါ…',
+                                  )
+                                : t('ဒီအချိန်ကာလရဲ့ အမှတ်တရလေးတွေကို ရေးသားပါ…')
                             }
                             value={editDesc}
                             onChange={(e) => setEditDesc(e.target.value)}
@@ -1478,7 +1647,7 @@ export function EventFields({
                             className="field-hint"
                             style={{ display: 'block', marginBottom: '6px' }}
                           >
-                            အမှတ်တရ ဓာတ်ပုံ
+                            {t('အမှတ်တရ ဓာတ်ပုံ')}
                           </span>
                           {item.photo ? (
                             <div
@@ -1509,7 +1678,7 @@ export function EventFields({
                                   color: 'var(--ink-soft)',
                                 }}
                               >
-                                ဓာတ်ပုံ ထည့်သွင်းထားသည်
+                                {t('ဓာတ်ပုံ ထည့်သွင်းထားသည်')}
                               </span>
                               <button
                                 type="button"
@@ -1543,7 +1712,8 @@ export function EventFields({
                                 style={{ display: 'none' }}
                                 onChange={(e) => {
                                   const file = e.target.files?.[0]
-                                  if (file) void handleItemPhotoUpload(item.id, file)
+                                  if (file)
+                                    void handleItemPhotoUpload(item.id, file)
                                   e.target.value = ''
                                 }}
                               />
@@ -1611,7 +1781,7 @@ export function EventFields({
                             type="button"
                             className="icon-button"
                             onClick={() => handleItemPhotoRemove(item.id)}
-                            title="ဓာတ်ပုံ ဖြုတ်မယ်"
+                            title={t('ဓာတ်ပုံ ဖြုတ်မယ်')}
                             style={{
                               position: 'absolute',
                               top: '-6px',
@@ -1661,7 +1831,8 @@ export function EventFields({
                             style={{ display: 'none' }}
                             onChange={(e) => {
                               const file = e.target.files?.[0]
-                              if (file) void handleItemPhotoUpload(item.id, file)
+                              if (file)
+                                void handleItemPhotoUpload(item.id, file)
                               e.target.value = ''
                             }}
                           />
@@ -1688,8 +1859,10 @@ export function EventFields({
       {/* Confirm Dialogs */}
       <ConfirmDialog
         isOpen={clearRsvpsConfirmOpen}
-        title="ဧည့်သည်စာရင်း အားလုံးကို ဖျက်မလား?"
-        description="လက်ခံရရှိထားသော RSVP ဧည့်သည်စာရင်း အားလုံးကို ဖျက်ပစ်ပါမည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍ မရနိုင်ပါ။"
+        title={t('ဧည့်သည်စာရင်း အားလုံးကို ဖျက်မလား?')}
+        description={t(
+          'လက်ခံရရှိထားသော RSVP ဧည့်သည်စာရင်း အားလုံးကို ဖျက်ပစ်ပါမည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍ မရနိုင်ပါ။',
+        )}
         confirmText="Delete"
         cancelText="Cancel"
         variant="danger"
@@ -1700,8 +1873,10 @@ export function EventFields({
 
       <ConfirmDialog
         isOpen={Boolean(rsvpToDelete)}
-        title="ဧည့်သည်မှတ်တမ်း ဖျက်မလား?"
-        description="ရွေးချယ်ထားသော ဧည့်သည်မှတ်တမ်းကို စာရင်းမှ ဖျက်ပစ်ပါမည်။"
+        title={t('ဧည့်သည်မှတ်တမ်း ဖျက်မလား?')}
+        description={t(
+          'ရွေးချယ်ထားသော ဧည့်သည်မှတ်တမ်းကို စာရင်းမှ ဖျက်ပစ်ပါမည်။',
+        )}
         confirmText="Delete"
         cancelText="Cancel"
         variant="danger"
@@ -1717,8 +1892,8 @@ export function EventFields({
 
       <ConfirmDialog
         isOpen={Boolean(timelineItemToDelete)}
-        title="Timeline အမှတ်တရကို ဖျက်မလား?"
-        description="ဤ Timeline အမှတ်တရနှင့် ဓာတ်ပုံကို ဖျက်ပစ်ပါမည်။"
+        title={t('Timeline အမှတ်တရကို ဖျက်မလား?')}
+        description={t('ဤ Timeline အမှတ်တရနှင့် ဓာတ်ပုံကို ဖျက်ပစ်ပါမည်။')}
         confirmText="Delete"
         cancelText="Cancel"
         variant="danger"
@@ -1734,4 +1909,3 @@ export function EventFields({
     </div>
   )
 }
-

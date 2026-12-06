@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale.ts'
 import { z } from 'zod'
 
 export const openingStyles = [
@@ -41,15 +42,30 @@ export const openingEmojis = [
 
 export const openingSchema = z.object({
   style: z.enum(openingStyles).default('envelope'),
-  background: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#f4effb'),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#b49bdc'),
-  sealColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#8b5cf6'),
-  textColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#453362'),
+  background: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .default('#f4effb'),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .default('#b49bdc'),
+  sealColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .default('#8b5cf6'),
+  textColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .default('#453362'),
   emoji: z.enum(openingEmojis).default('💌'),
   kicker: z.string().max(100).default('A LITTLE SURPRISE FOR YOU'),
   showKicker: z.boolean().default(true),
   title: z.string().max(120).default('သင့်အတွက် အမှတ်တရလေး'),
-  message: z.string().max(300).default('ချစ်ခြင်းတွေနဲ့ ဖန်တီးထားတဲ့ အံ့ဩစရာလေးတစ်ခု ရှိနေပါတယ်။'),
+  message: z
+    .string()
+    .max(300)
+    .default('ချစ်ခြင်းတွေနဲ့ ဖန်တီးထားတဲ့ အံ့ဩစရာလေးတစ်ခု ရှိနေပါတယ်။'),
   buttonText: z.string().max(50).default('ဖွင့်ကြည့်မယ်'),
   titleFont: z.string().max(80).default(''),
   messageFont: z.string().max(80).default(''),
@@ -71,9 +87,11 @@ export function createOpening(occasion?: string): OpeningConfig {
       emoji: '💍',
       kicker: 'WEDDING INVITATION',
       showKicker: true,
-      title: 'မင်္ဂလာဖိတ်ကြားလွှာ',
-      message: 'မင်္ဂလာလက်ထပ်ပွဲသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။',
-      buttonText: 'ဖိတ်စာဖွင့်ကြည့်မယ်',
+      title: t('မင်္ဂလာဖိတ်ကြားလွှာ'),
+      message: t(
+        'မင်္ဂလာလက်ထပ်ပွဲသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။',
+      ),
+      buttonText: t('ဖိတ်စာဖွင့်ကြည့်မယ်'),
       titleFont: '',
       messageFont: '',
       buttonFont: '',
@@ -91,9 +109,11 @@ export function createOpening(occasion?: string): OpeningConfig {
       emoji: '🕊️',
       kicker: 'WEDDING WISHES',
       showKicker: true,
-      title: 'မင်္ဂလာဆုမွန်ကောင်း',
-      message: 'မောင်နှံနှစ်ဦး ရိုးမြေကျ ချစ်ခြင်းများစွာဖြင့် လက်တွဲနိုင်ပါစေ။',
-      buttonText: 'ဖွင့်ကြည့်မယ်',
+      title: t('မင်္ဂလာဆုမွန်ကောင်း'),
+      message: t(
+        'မောင်နှံနှစ်ဦး ရိုးမြေကျ ချစ်ခြင်းများစွာဖြင့် လက်တွဲနိုင်ပါစေ။',
+      ),
+      buttonText: t('ဖွင့်ကြည့်မယ်'),
       titleFont: '',
       messageFont: '',
       buttonFont: '',
@@ -111,9 +131,9 @@ export function createOpening(occasion?: string): OpeningConfig {
       emoji: '💖',
       kicker: 'HAPPY ANNIVERSARY',
       showKicker: true,
-      title: 'နှစ်ပတ်လည် အမှတ်တရ',
-      message: 'အတူတူ ဖြတ်သန်းခဲ့တဲ့ အမှတ်တရ အချိန်လေးများစွာအတွက်။',
-      buttonText: 'ဖွင့်ကြည့်မယ်',
+      title: t('နှစ်ပတ်လည် အမှတ်တရ'),
+      message: t('အတူတူ ဖြတ်သန်းခဲ့တဲ့ အမှတ်တရ အချိန်လေးများစွာအတွက်။'),
+      buttonText: t('ဖွင့်ကြည့်မယ်'),
       titleFont: '',
       messageFont: '',
       buttonFont: '',
@@ -130,9 +150,9 @@ export function createOpening(occasion?: string): OpeningConfig {
     emoji: '💌',
     kicker: 'A LITTLE SURPRISE FOR YOU',
     showKicker: true,
-    title: 'သင့်အတွက် အမှတ်တရလေး',
-    message: 'ချစ်ခြင်းတွေနဲ့ ဖန်တီးထားတဲ့ အံ့ဩစရာလေးတစ်ခု ရှိနေပါတယ်။',
-    buttonText: 'ဖွင့်ကြည့်မယ်',
+    title: t('သင့်အတွက် အမှတ်တရလေး'),
+    message: t('ချစ်ခြင်းတွေနဲ့ ဖန်တီးထားတဲ့ အံ့ဩစရာလေးတစ်ခု ရှိနေပါတယ်။'),
+    buttonText: t('ဖွင့်ကြည့်မယ်'),
     titleFont: '',
     messageFont: '',
     buttonFont: '',

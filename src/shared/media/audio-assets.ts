@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale.ts'
 import { MAX_AUDIO_BYTES, MAX_AUDIO_SECONDS } from '../models/music.ts'
 import { verifyAsset } from './asset-bytes.ts'
 const formats: Record<string, string> = {
@@ -19,7 +20,7 @@ export function validateAudioFile(
   file: Pick<File, 'name' | 'type' | 'size'>,
 ): string | null {
   if (!file.size || file.size > MAX_AUDIO_BYTES)
-    return 'သီချင်းဖိုင်ကို 20 MB အောက် ရွေးပေးပါ။'
+    return t('သီချင်းဖိုင်ကို 20 MB အောက် ရွေးပေးပါ။')
   const extension = file.name.split('.').at(-1)?.toLowerCase() ?? ''
   if (
     !formats[extension] ||
@@ -27,7 +28,7 @@ export function validateAudioFile(
       file.type !== 'application/octet-stream' &&
       !accepted.has(file.type))
   )
-    return 'MP3၊ M4A၊ WAV၊ OGG သို့မဟုတ် WebM သီချင်းဖိုင်ကို ရွေးပေးပါ။'
+    return t('MP3၊ M4A၊ WAV၊ OGG သို့မဟုတ် WebM သီချင်းဖိုင်ကို ရွေးပေးပါ။')
   return null
 }
 export function readAudioDuration(blob: Blob): Promise<number> {
@@ -46,7 +47,9 @@ export function readAudioDuration(blob: Blob): Promise<number> {
       cleanup()
       reject(
         new Error(
-          'ဒီသီချင်းကို browser က ဖွင့်မရပါ။ MP3 သို့မဟုတ် M4A ဖိုင်တစ်ခု ထပ်ရွေးပေးပါ။',
+          t(
+            'ဒီသီချင်းကို browser က ဖွင့်မရပါ။ MP3 သို့မဟုတ် M4A ဖိုင်တစ်ခု ထပ်ရွေးပေးပါ။',
+          ),
         ),
       )
     }
@@ -65,7 +68,7 @@ export function readAudioDuration(blob: Blob): Promise<number> {
       )
         reject(
           new Error(
-            'သီချင်းကို 15 မိနစ်အောက်၊ ကြာချိန်ဖတ်လို့ရတဲ့ ဖိုင် ရွေးပေးပါ။',
+            t('သီချင်းကို 15 မိနစ်အောက်၊ ကြာချိန်ဖတ်လို့ရတဲ့ ဖိုင် ရွေးပေးပါ။'),
           ),
         )
       else resolve(duration)

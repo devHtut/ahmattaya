@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale.ts'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { AlertTriangle, Trash2, X } from 'lucide-react'
 
@@ -88,7 +89,7 @@ export function ConfirmDialog({
             type="button"
             className="icon-button"
             onClick={onClose}
-            aria-label="ပိတ်မယ်"
+            aria-label={t('ပိတ်မယ်')}
             style={{
               marginLeft: 'auto',
               flexShrink: 0,
@@ -124,4 +125,3 @@ export function ConfirmDialog({
     </dialog>
   )
 }
-

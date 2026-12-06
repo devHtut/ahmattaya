@@ -1,6 +1,12 @@
+import { t } from '../i18n/locale.ts'
 import type { CSSProperties } from 'react'
 import { useImageAsset } from '../media/useImageAsset'
-import type { CardAppearance, CardConfig, ElementFrame, PhotoFrame } from '../models/card'
+import type {
+  CardAppearance,
+  CardConfig,
+  ElementFrame,
+  PhotoFrame,
+} from '../models/card'
 import { occasions } from '../templates/templates'
 import { PhotoCanvas } from './PhotoCanvas'
 import { ElementCanvas } from './ElementCanvas'
@@ -69,7 +75,7 @@ export function CardPreview({
     <div className="card-page-frame">
       <article
         className={`experience scrapbook-page ${page?.paper === 'lined' ? 'paper-lined' : ''} ${isCover ? 'is-cover' : 'is-page'}`}
-        aria-label="ကတ် နမူနာ"
+        aria-label={t('ကတ် နမူနာ')}
         style={{
           background: `linear-gradient(135deg, ${colors.surface}, ${colors.background})`,
           color: colors.text,
@@ -107,7 +113,7 @@ export function CardPreview({
         )}
         {backgroundFailed && (
           <span className="background-missing" role="status">
-            နောက်ခံပုံ ဖွင့်မရပါ
+            {t('နောက်ခံပုံ ဖွင့်မရပါ')}
           </span>
         )}
         <div className="card-copy">
@@ -121,9 +127,9 @@ export function CardPreview({
               <span className="copy-for">
                 {card.occasion === 'wedding-invitation'
                   ? card.receiverName
-                    ? `${card.receiverName} ထံသို့`
-                    : 'ဖိတ်ကြားအပ်ပါသော ဧည့်သည်တော် ထံသို့'
-                  : `${card.receiverName || 'ချစ်ရသူလေး'} အတွက်`}
+                    ? t('{0} ထံသို့', [card.receiverName])
+                    : t('ဖိတ်ကြားအပ်ပါသော ဧည့်သည်တော် ထံသို့')
+                  : t('{0} အတွက်', [card.receiverName || t('ချစ်ရသူလေး')])}
               </span>
             )}
             {!isCover && (
@@ -150,7 +156,10 @@ export function CardPreview({
             )}
             {isCover ? (
               card.title?.trim() ? (
-                <h2 className="reveal-step-3" style={textStyle(effectiveHeading)}>
+                <h2
+                  className="reveal-step-3"
+                  style={textStyle(effectiveHeading)}
+                >
                   {card.title}
                 </h2>
               ) : null
@@ -179,13 +188,13 @@ export function CardPreview({
             {isCover && (
               <div className="signature reveal-step-5">
                 {card.occasion === 'wedding-invitation'
-                  ? 'လေးစားစွာဖြင့် · '
-                  : 'ချစ်ခြင်းများစွာဖြင့် · '}
+                  ? t('လေးစားစွာဖြင့် · ')
+                  : t('ချစ်ခြင်းများစွာဖြင့် · ')}
                 <strong>
                   {card.senderName ||
                     (card.occasion === 'wedding-invitation'
-                      ? 'ဖိတ်ကြားသူများ'
-                      : 'သင့်အမည်')}
+                      ? t('ဖိတ်ကြားသူများ')
+                      : t('သင့်အမည်'))}
                 </strong>
               </div>
             )}
@@ -194,7 +203,7 @@ export function CardPreview({
             className="preview-brand reveal-step-5"
             style={{ color: colors.accent }}
           >
-            အမှတ်တရ · AhMatTaYa
+            {t('အမှတ်တရ · AhMatTaYa')}
           </span>
         </div>
         <div className="photo-canvas-wrapper reveal-step-photo">

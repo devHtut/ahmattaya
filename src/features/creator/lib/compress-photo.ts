@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { MAX_PHOTO_BYTES } from '../../../shared/models/card.ts'
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -5,9 +6,9 @@ export function validatePhotoFile(
   file: Pick<File, 'type' | 'size'>,
 ): string | null {
   if (!ACCEPTED_TYPES.includes(file.type))
-    return 'JPG၊ PNG သို့မဟုတ် WebP ပုံကို ရွေးပေးပါ။'
+    return t('JPG၊ PNG သို့မဟုတ် WebP ပုံကို ရွေးပေးပါ။')
   if (file.size === 0 || file.size > 15 * 1024 * 1024)
-    return 'ပုံတစ်ပုံကို 15 MB အောက် ရွေးပေးပါ။'
+    return t('ပုံတစ်ပုံကို 15 MB အောက် ရွေးပေးပါ။')
   return null
 }
 function toBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
@@ -16,7 +17,7 @@ function toBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
       (blob) =>
         blob
           ? resolve(blob)
-          : reject(new Error('ပုံကို ချုံ့မရပါ။ ပုံတစ်ပုံ ထပ်ရွေးကြည့်ပါ။')),
+          : reject(new Error(t('ပုံကို ချုံ့မရပါ။ ပုံတစ်ပုံ ထပ်ရွေးကြည့်ပါ။'))),
       'image/webp',
       quality,
     ),
@@ -26,7 +27,7 @@ function readDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))
-    reader.onerror = () => reject(new Error('ပုံကို ဖတ်မရပါ။ ထပ်ရွေးပေးပါ။'))
+    reader.onerror = () => reject(new Error(t('ပုံကို ဖတ်မရပါ။ ထပ်ရွေးပေးပါ။')))
     reader.readAsDataURL(blob)
   })
 }
@@ -41,10 +42,10 @@ export async function compressPhoto(
     image.src = url
     await image.decode()
     if (!image.naturalWidth || !image.naturalHeight)
-      throw new Error('ပုံကို ဖတ်မရပါ။')
+      throw new Error(t('ပုံကို ဖတ်မရပါ။'))
     const canvas = document.createElement('canvas')
     const context = canvas.getContext('2d')
-    if (!context) throw new Error('ဒီ browser မှာ ပုံချုံ့မရသေးပါ။')
+    if (!context) throw new Error(t('ဒီ browser မှာ ပုံချုံ့မရသေးပါ။'))
     let edge = 1600
     let best: Blob | undefined
     for (let attempt = 0; attempt < 6; attempt++) {
@@ -77,11 +78,11 @@ export async function compressPhoto(
           Math.max(0.2, image.naturalWidth / image.naturalHeight),
         ),
       }
-    throw new Error('200 KB အောက် ချုံ့မရပါ။ ပိုသေးတဲ့ ပုံကို ရွေးပေးပါ။')
+    throw new Error(t('200 KB အောက် ချုံ့မရပါ။ ပိုသေးတဲ့ ပုံကို ရွေးပေးပါ။'))
   } catch (error) {
-    if (error instanceof Error && error.message.includes('ပုံ')) throw error
+    if (error instanceof Error && error.message.includes(t('ပုံ'))) throw error
     throw new Error(
-      'ဒီပုံကို ဖတ်မရပါ။ JPG၊ PNG သို့မဟုတ် WebP ပုံတစ်ပုံ ထပ်ရွေးပေးပါ။',
+      t('ဒီပုံကို ဖတ်မရပါ။ JPG၊ PNG သို့မဟုတ် WebP ပုံတစ်ပုံ ထပ်ရွေးပေးပါ။'),
       { cause: error },
     )
   } finally {

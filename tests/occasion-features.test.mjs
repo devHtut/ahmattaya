@@ -205,4 +205,3 @@ test('supports per-page and timeline custom colors', () => {
     false,
   )
 })
-

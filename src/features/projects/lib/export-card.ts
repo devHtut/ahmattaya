@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import type { CardConfig } from '../../../shared/models/card'
 import { cardSchema } from '../../../shared/models/card'
 import type { Project } from '../project-storage'
@@ -122,7 +123,7 @@ export async function downloadCardImage(
   if (isCover && card.receiverName) {
     ctx.font = '28px "Noto Sans Myanmar", sans-serif'
     ctx.fillStyle = colors.accent
-    ctx.fillText(`${card.receiverName} အတွက် အမှတ်တရ`, textX, 180)
+    ctx.fillText(t('{0} အတွက် အမှတ်တရ', [card.receiverName]), textX, 180)
   }
 
   // Body message
@@ -150,7 +151,7 @@ export async function downloadCardImage(
   ctx.font = '20px "Noto Sans Myanmar", sans-serif'
   ctx.fillStyle = colors.accent
   ctx.textAlign = 'left'
-  ctx.fillText('အမှတ်တရ · AhMatTaYa', 80, height - 70)
+  ctx.fillText(t('အမှတ်တရ · AhMatTaYa'), 80, height - 70)
 
   // Convert to PNG and download
   return new Promise<void>((resolve, reject) => {

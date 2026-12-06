@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { Clock } from 'lucide-react'
 import type { AnniversaryEvent } from '../../../shared/models/event'
 import type { CardAppearance } from '../../../shared/models/card'
@@ -78,11 +79,11 @@ export function AnniversaryTimeline({
   const effectiveColors = anniversary.colors ?? colors
   const containerStyle = effectiveColors
     ? ({
-      '--accent': effectiveColors.accent,
-      '--card': effectiveColors.surface,
-      '--ink': effectiveColors.text,
-      '--background': effectiveColors.background,
-    } as React.CSSProperties)
+        '--accent': effectiveColors.accent,
+        '--card': effectiveColors.surface,
+        '--ink': effectiveColors.text,
+        '--background': effectiveColors.background,
+      } as React.CSSProperties)
     : undefined
 
   const effectiveHeading = {
@@ -95,21 +96,44 @@ export function AnniversaryTimeline({
   }
 
   const resolveFont = (fontId?: string) =>
-    fontId ? resolveFontFamily(fontId) || `'${fontId}', 'Noto Sans Myanmar', sans-serif` : undefined
+    fontId
+      ? resolveFontFamily(fontId) ||
+        `'${fontId}', 'Noto Sans Myanmar', sans-serif`
+      : undefined
 
   const headingStyle: React.CSSProperties = {
     fontFamily: resolveFont(effectiveHeading.font),
     fontSize: effectiveHeading.size ? `${effectiveHeading.size}px` : undefined,
-    fontWeight: effectiveHeading.bold !== undefined ? (effectiveHeading.bold ? 700 : 400) : undefined,
-    fontStyle: effectiveHeading.italic !== undefined ? (effectiveHeading.italic ? 'italic' : 'normal') : undefined,
+    fontWeight:
+      effectiveHeading.bold !== undefined
+        ? effectiveHeading.bold
+          ? 700
+          : 400
+        : undefined,
+    fontStyle:
+      effectiveHeading.italic !== undefined
+        ? effectiveHeading.italic
+          ? 'italic'
+          : 'normal'
+        : undefined,
     textAlign: effectiveHeading.align,
   }
 
   const bodyStyle: React.CSSProperties = {
     fontFamily: resolveFont(effectiveBody.font),
     fontSize: effectiveBody.size ? `${effectiveBody.size}px` : undefined,
-    fontWeight: effectiveBody.bold !== undefined ? (effectiveBody.bold ? 700 : 400) : undefined,
-    fontStyle: effectiveBody.italic !== undefined ? (effectiveBody.italic ? 'italic' : 'normal') : undefined,
+    fontWeight:
+      effectiveBody.bold !== undefined
+        ? effectiveBody.bold
+          ? 700
+          : 400
+        : undefined,
+    fontStyle:
+      effectiveBody.italic !== undefined
+        ? effectiveBody.italic
+          ? 'italic'
+          : 'normal'
+        : undefined,
     textAlign: effectiveBody.align,
   }
 
@@ -117,7 +141,9 @@ export function AnniversaryTimeline({
     <div className="anniversary-timeline-container" style={containerStyle}>
       <div className="anniversary-header">
         <span className="anniversary-badge">
-          {isBirthday ? ' မွေးနေ့မှာ ပျော်ရွှင်ပါစေ' : ' အတူရှိနေပေးလို့ ကျေးဇူးတင်ပါတယ်'}
+          {isBirthday
+            ? t(' မွေးနေ့မှာ ပျော်ရွှင်ပါစေ')
+            : t(' အတူရှိနေပေးလို့ ကျေးဇူးတင်ပါတယ်')}
         </span>
 
         {milestoneTitle ? (
@@ -140,7 +166,7 @@ export function AnniversaryTimeline({
         <div
           className="anniversary-timeline-tree is-zigzag"
           role="feed"
-          aria-label="အမှတ်တရ မှတ်တိုင်များ"
+          aria-label={t('အမှတ်တရ မှတ်တိုင်များ')}
         >
           <div className="timeline-vertical-stem" aria-hidden="true" />
           {anniversary.timeline.map((item, index) => {
@@ -156,7 +182,9 @@ export function AnniversaryTimeline({
 
                 <div className="timeline-node-content">
                   <span className="timeline-year-tag">{item.year}</span>
-                  <h4 className="timeline-node-title" style={headingStyle}>{item.title}</h4>
+                  <h4 className="timeline-node-title" style={headingStyle}>
+                    {item.title}
+                  </h4>
                   {item.photo && (
                     <div className="timeline-photo-wrap">
                       <img
@@ -167,7 +195,9 @@ export function AnniversaryTimeline({
                     </div>
                   )}
                   {item.description && (
-                    <p className="timeline-node-desc" style={bodyStyle}>{item.description}</p>
+                    <p className="timeline-node-desc" style={bodyStyle}>
+                      {item.description}
+                    </p>
                   )}
                 </div>
               </article>

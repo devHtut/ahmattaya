@@ -1,5 +1,11 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Image as ImageIcon, Trash2 } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronUp,
+  Image as ImageIcon,
+  Trash2,
+} from 'lucide-react'
 import type { CardConfig, PhotoFrame } from '../../../shared/models/card'
 import { constrainFrame } from '../../../shared/lib/photo-geometry'
 import { moveItem } from '../lib/pages'
@@ -73,18 +79,25 @@ export function PhotoProperties({
               }}
             />
           ) : (
-            <span className="inspector-icon" style={{ display: 'inline-flex', alignItems: 'center', marginRight: 6 }}>
+            <span
+              className="inspector-icon"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                marginRight: 6,
+              }}
+            >
               <ImageIcon size={18} />
             </span>
           )}
-          <strong>ရွေးထားတဲ့ပုံ ပြင်မယ်</strong>
+          <strong>{t('ရွေးထားတဲ့ပုံ ပြင်မယ်')}</strong>
         </div>
         <div className="inspector-actions">
           <button
             type="button"
             className="icon-button"
-            title="ရှေ့တင်မယ် (အပေါ်သို့)"
-            aria-label="ရှေ့တင်မယ်"
+            title={t('ရှေ့တင်မယ် (အပေါ်သို့)')}
+            aria-label={t('ရှေ့တင်မယ်')}
             disabled={index === pagePhotos.length - 1}
             onClick={() => layer(1)}
           >
@@ -93,8 +106,8 @@ export function PhotoProperties({
           <button
             type="button"
             className="icon-button"
-            title="နောက်ပို့မယ် (အောက်သို့)"
-            aria-label="နောက်ပို့မယ်"
+            title={t('နောက်ပို့မယ် (အောက်သို့)')}
+            aria-label={t('နောက်ပို့မယ်')}
             disabled={index === 0}
             onClick={() => layer(-1)}
           >
@@ -103,8 +116,8 @@ export function PhotoProperties({
           <button
             type="button"
             className="icon-button danger"
-            title="ပုံဖျက်မယ်"
-            aria-label="ပုံဖျက်မယ်"
+            title={t('ပုံဖျက်မယ်')}
+            aria-label={t('ပုံဖျက်မယ်')}
             onClick={() => setDeleteConfirmOpen(true)}
           >
             <Trash2 size={14} />
@@ -114,11 +127,11 @@ export function PhotoProperties({
 
       <div className="fields">
         <label>
-          ပုံ စာတန်း
+          {t('ပုံ စာတန်း')}
           <input
             maxLength={120}
             value={photo.caption}
-            placeholder="ပုံအောက်မှာ ပြသမယ့် စာတို ရေးပါ..."
+            placeholder={t('ပုံအောက်မှာ ပြသမယ့် စာတို ရေးပါ...')}
             onChange={(e) =>
               onChange({
                 ...card,
@@ -132,7 +145,8 @@ export function PhotoProperties({
           />
         </label>
         <label>
-          ပုံအရွယ် — {Math.round(photo.frame.width)}%
+          {t('ပုံအရွယ် —')}
+          {Math.round(photo.frame.width)}%
           <input
             type="range"
             min={10}
@@ -143,7 +157,8 @@ export function PhotoProperties({
           />
         </label>
         <label>
-          စောင်းမှု — {Math.round(photo.frame.rotation)}°
+          {t('စောင်းမှု —')}
+          {Math.round(photo.frame.rotation)}°
           <input
             type="range"
             min={-180}
@@ -155,7 +170,8 @@ export function PhotoProperties({
         </label>
         <div className="photo-position-fields">
           <label>
-            ဘယ် / ညာ — {Math.round(photo.frame.x)}%
+            {t('ဘယ် / ညာ —')}
+            {Math.round(photo.frame.x)}%
             <input
               type="range"
               min={0}
@@ -165,7 +181,8 @@ export function PhotoProperties({
             />
           </label>
           <label>
-            အပေါ် / အောက် — {Math.round(photo.frame.y)}%
+            {t('အပေါ် / အောက် —')}
+            {Math.round(photo.frame.y)}%
             <input
               type="range"
               min={0}
@@ -181,36 +198,46 @@ export function PhotoProperties({
             checked={photo.frame.shadow}
             onChange={(e) => update({ shadow: e.target.checked })}
           />{' '}
-          Shadow ထည့်မယ်
+          {t('Shadow ထည့်မယ်')}
         </label>
-        <div className="item-actions" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+        <div
+          className="item-actions"
+          style={{ display: 'flex', gap: '8px', alignItems: 'center' }}
+        >
           <button
             type="button"
             className="button secondary"
             style={{ flex: 1, padding: '6px 12px', fontSize: '12px' }}
             onClick={() => update({ x: 50, y: 50, rotation: 0 })}
           >
-            အလယ်တည့်မယ်
+            {t('အလယ်တည့်မယ်')}
           </button>
           <button
             type="button"
             className="button danger"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 14px', fontSize: '12px' }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 14px',
+              fontSize: '12px',
+            }}
             onClick={() => setDeleteConfirmOpen(true)}
           >
-            <Trash2 size={13} /> ပုံဖျက်မယ်
+            <Trash2 size={13} /> {t('ပုံဖျက်မယ်')}
           </button>
         </div>
         <p className="field-hint">
-          ပုံအစွန်းတွေ စာမျက်နှာအပြင် မထွက်အောင် ထိန်းထားပါတယ်။ အပေါ်က
-          ပုံစာရင်းမှာ နှိပ်ပြီး ဖုံးနေတဲ့ပုံကို ရွေးနိုင်ပါတယ်။
+          {t(
+            'ပုံအစွန်းတွေ စာမျက်နှာအပြင် မထွက်အောင် ထိန်းထားပါတယ်။ အပေါ်က ပုံစာရင်းမှာ နှိပ်ပြီး ဖုံးနေတဲ့ပုံကို ရွေးနိုင်ပါတယ်။',
+          )}
         </p>
       </div>
 
       <ConfirmDialog
         isOpen={deleteConfirmOpen}
-        title="ဓာတ်ပုံကို ဖျက်မလား?"
-        description="ရွေးချယ်ထားသော ဓာတ်ပုံကို ဖျက်ပစ်ပါမည်။"
+        title={t('ဓာတ်ပုံကို ဖျက်မလား?')}
+        description={t('ရွေးချယ်ထားသော ဓာတ်ပုံကို ဖျက်ပစ်ပါမည်။')}
         confirmText="Delete"
         cancelText="Cancel"
         variant="danger"

@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -224,8 +225,8 @@ export default function CakeScene({
       }
       const hit = state.cake
         ? raycaster
-          .intersectObject(state.cake, true)
-          .find((item) => typeof item.object.userData.candleId === 'string')
+            .intersectObject(state.cake, true)
+            .find((item) => typeof item.object.userData.candleId === 'string')
         : undefined
       const id = hit?.object.userData.candleId as string | undefined
       const candle = latest.current.recipe.candles.find(
@@ -411,7 +412,10 @@ export default function CakeScene({
         className="cake-scene"
         ref={host}
         role="img"
-        aria-label={`${recipe.flavor} cake ${recipe.tiers} ထပ် 3D preview`}
+        aria-label={t('{0} cake {1} ထပ် 3D preview', [
+          recipe.flavor,
+          recipe.tiers,
+        ])}
       />
       <button
         className="button secondary cake-rotate-view"
@@ -427,7 +431,7 @@ export default function CakeScene({
           state.render()
         }}
       >
-        Cake လှည့်ကြည့်မယ်
+        {t('Cake လှည့်ကြည့်မယ်')}
       </button>
       <button
         className="button secondary cake-reset-view"

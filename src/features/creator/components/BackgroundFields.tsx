@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { useEffect, useRef, useState } from 'react'
 import { ImagePlus, RotateCcw, Trash2 } from 'lucide-react'
 import type { CardConfig } from '../../../shared/models/card'
@@ -46,12 +47,12 @@ export function BackgroundFields({
   async function upload(files: File[]) {
     if (uploading.current || files.length === 0) return
     if (files.length !== 1) {
-      setFeedback('နောက်ခံအတွက် ပုံတစ်ပုံပဲ ရွေးပေးပါ။')
+      setFeedback(t('နောက်ခံအတွက် ပုံတစ်ပုံပဲ ရွေးပေးပါ။'))
       return
     }
     uploading.current = true
     setBusy(true)
-    setFeedback('နောက်ခံပုံကို ပြင်ဆင်နေပါတယ်…')
+    setFeedback(t('နောက်ခံပုံကို ပြင်ဆင်နေပါတယ်…'))
     try {
       const { src } = await compressPhoto(files[0])
       if (!mounted.current) return
@@ -60,7 +61,9 @@ export function BackgroundFields({
         assetId = await saveImageAsset(src)
       } catch {
         throw new Error(
-          'နောက်ခံပုံကို ဒီ browser မှာ သိမ်းမရပါ။ နေရာလွတ်ရှိမရှိ စစ်ပြီး ထပ်ကြိုးစားပေးပါ။',
+          t(
+            'နောက်ခံပုံကို ဒီ browser မှာ သိမ်းမရပါ။ နေရာလွတ်ရှိမရှိ စစ်ပြီး ထပ်ကြိုးစားပေးပါ။',
+          ),
         )
       }
       if (!mounted.current) return
@@ -81,10 +84,10 @@ export function BackgroundFields({
           previous ? { ...previous, assetId } : createBackground(assetId),
         ),
       )
-      setFeedback('နောက်ခံပုံ ထည့်ပြီးပါပြီ။')
+      setFeedback(t('နောက်ခံပုံ ထည့်ပြီးပါပြီ။'))
     } catch (error) {
       if (mounted.current)
-        setFeedback(error instanceof Error ? error.message : 'ပုံထည့်မရပါ။')
+        setFeedback(error instanceof Error ? error.message : t('ပုံထည့်မရပါ။'))
     } finally {
       uploading.current = false
       if (mounted.current) setBusy(false)
@@ -110,10 +113,10 @@ export function BackgroundFields({
             <img
               className="background-thumbnail"
               src={url}
-              alt="လက်ရှိ နောက်ခံပုံ"
+              alt={t('လက်ရှိ နောက်ခံပုံ')}
             />
             <label className="button ghost compact-file-btn">
-              နောက်ခံပုံ ပြောင်းမယ်
+              {t('နောက်ခံပုံ ပြောင်းမယ်')}
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -148,13 +151,14 @@ export function BackgroundFields({
         )}
       </div>
       <p className="upload-feedback" role="status">
-        {feedback ||
-          (failed ? 'နောက်ခံပုံကို ဖွင့်မရပါ။ ပုံပြန်ရွေးနိုင်ပါတယ်။' : '')}
+        {t(feedback) ||
+          (failed ? t('နောက်ခံပုံကို ဖွင့်မရပါ။ ပုံပြန်ရွေးနိုင်ပါတယ်။') : '')}
       </p>
       {background && (
         <div className="fields">
           <label>
-            ဘယ် / ညာ နေရာ — {background.positionX}%
+            {t('ဘယ် / ညာ နေရာ —')}
+            {background.positionX}%
             <input
               type="range"
               min="0"
@@ -165,7 +169,8 @@ export function BackgroundFields({
             />
           </label>
           <label>
-            အပေါ် / အောက် နေရာ — {background.positionY}%
+            {t('အပေါ် / အောက် နေရာ —')}
+            {background.positionY}%
             <input
               type="range"
               min="0"
@@ -176,7 +181,8 @@ export function BackgroundFields({
             />
           </label>
           <label>
-            ပုံချဲ့နှုန်း — {Math.round(background.zoom * 100)}%
+            {t('ပုံချဲ့နှုန်း —')}
+            {Math.round(background.zoom * 100)}%
             <input
               type="range"
               min="1"
@@ -188,7 +194,8 @@ export function BackgroundFields({
             />
           </label>
           <label>
-            ပုံထင်ရှားမှု — {Math.round(background.opacity * 100)}%
+            {t('ပုံထင်ရှားမှု —')}
+            {Math.round(background.opacity * 100)}%
             <input
               type="range"
               min="0"
@@ -200,7 +207,7 @@ export function BackgroundFields({
             />
           </label>
           <label className="color-control">
-            <span>စာဖတ်လွယ်စေမယ့် အရောင်လွှာ</span>
+            <span>{t('စာဖတ်လွယ်စေမယ့် အရောင်လွှာ')}</span>
             <input
               type="color"
               value={background.overlayColor}
@@ -209,7 +216,8 @@ export function BackgroundFields({
             />
           </label>
           <label>
-            အရောင်လွှာ အထူ — {Math.round(background.overlayOpacity * 100)}%
+            {t('အရောင်လွှာ အထူ —')}
+            {Math.round(background.overlayOpacity * 100)}%
             <input
               type="range"
               min="0"
@@ -233,20 +241,20 @@ export function BackgroundFields({
                     createBackground(background.assetId),
                   ),
                 )
-                setFeedback('နေရာနဲ့ အရောင်လွှာ ပြန်ညှိပြီးပါပြီ။')
+                setFeedback(t('နေရာနဲ့ အရောင်လွှာ ပြန်ညှိပြီးပါပြီ။'))
               }}
             >
-              <RotateCcw size={14} /> နေရာ ပြန်ညှိမယ်
+              <RotateCcw size={14} /> {t('နေရာ ပြန်ညှိမယ်')}
             </button>
             <button
               className="danger"
               disabled={busy}
               onClick={() => {
                 onChange(setPageBackground(card, pageId, null))
-                setFeedback('နောက်ခံပုံ ဖယ်ပြီးပါပြီ။')
+                setFeedback(t('နောက်ခံပုံ ဖယ်ပြီးပါပြီ။'))
               }}
             >
-              <Trash2 size={14} /> နောက်ခံပုံ ဖယ်မယ်
+              <Trash2 size={14} /> {t('နောက်ခံပုံ ဖယ်မယ်')}
             </button>
           </div>
         </div>

@@ -1,12 +1,33 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import type { CardAppearance } from '../../../shared/models/card'
 import { palettes } from '../../../shared/templates/card-styles'
 import { RotateCcw } from 'lucide-react'
 
 const colorLabels: { key: keyof CardAppearance['colors']; label: string }[] = [
-  { key: 'background', label: 'နောက်ခံရောင်' },
-  { key: 'surface', label: 'အပေါ်ခံရောင်' },
-  { key: 'text', label: 'စာသားရောင်' },
-  { key: 'accent', label: 'အလှဆင်ရောင်' },
+  {
+    key: 'background',
+    get label() {
+      return t('နောက်ခံရောင်')
+    },
+  },
+  {
+    key: 'surface',
+    get label() {
+      return t('အပေါ်ခံရောင်')
+    },
+  },
+  {
+    key: 'text',
+    get label() {
+      return t('စာသားရောင်')
+    },
+  },
+  {
+    key: 'accent',
+    get label() {
+      return t('အလှဆင်ရောင်')
+    },
+  },
 ]
 
 export interface ColorPaletteFieldsProps {
@@ -24,8 +45,8 @@ export function ColorPaletteFields({
   onChangeColors,
   onResetToDefault,
   isCustomized = false,
-  legend = 'လိုက်ဖက်တဲ့ အရောင်တွဲများ',
-  resetButtonText = 'Cover အရောင်အတိုင်းထားမယ်',
+  legend = t('လိုက်ဖက်တဲ့ အရောင်တွဲများ'),
+  resetButtonText = t('Cover အရောင်အတိုင်းထားမယ်'),
   showCustomPickers = true,
 }: ColorPaletteFieldsProps) {
   return (
@@ -111,7 +132,9 @@ export function ColorPaletteFields({
             ))}
           </div>
           <p className="field-hint">
-            နောက်ခံနဲ့ စာသားရောင် ကွဲကွဲပြားပြား ရွေးပေးရင် ပိုဖတ်ရလွယ်ပါတယ်။
+            {t(
+              'နောက်ခံနဲ့ စာသားရောင် ကွဲကွဲပြားပြား ရွေးပေးရင် ပိုဖတ်ရလွယ်ပါတယ်။',
+            )}
           </p>
         </fieldset>
       )}

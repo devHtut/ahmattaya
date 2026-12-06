@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n/locale.ts'
 import { useCloudIdentity } from './useCloudIdentity'
 import { isPermanentAccount, signOutAccount } from '../../shared/cloud/account'
 import { lazy, Suspense, useState } from 'react'
@@ -27,8 +28,8 @@ export function CloudConnection({
     return (
       <p className="share-dialog-desc">
         {cloudConfig.status === 'missing'
-          ? 'Cloud configuration မထည့်ရသေးပါ။'
-          : 'Cloud configuration ကို ပြန်စစ်ပေးရပါမယ်။'}
+          ? t('Cloud configuration မထည့်ရသေးပါ။')
+          : t('Cloud configuration ကို ပြန်စစ်ပေးရပါမယ်။')}
       </p>
     )
 
@@ -48,10 +49,10 @@ export function CloudConnection({
   }
 
   return (
-    <section className="cloud-connection" aria-label="Cloud ချိတ်ဆက်မှု">
+    <section className="cloud-connection" aria-label={t('Cloud ချိတ်ဆက်မှု')}>
       {identity.loading ? (
         <p role="status" className="share-dialog-desc">
-          Cloud session ကို စစ်ဆေးနေပါတယ်…
+          {t('Cloud session ကို စစ်ဆေးနေပါတယ်…')}
         </p>
       ) : isPermanent && identity.user ? (
         <div className="cloud-account-bar">
@@ -71,21 +72,21 @@ export function CloudConnection({
             </button>
           ) : (
             <div className="account-signout-inline">
-              <span className="field-hint">ထွက်မှာ သေချာပါသလား?</span>
+              <span className="field-hint">{t('ထွက်မှာ သေချာပါသလား?')}</span>
               <button
                 type="button"
                 className="button secondary sm"
                 disabled={authBusy}
                 onClick={handleSignOut}
               >
-                ထွက်မယ်
+                {t('ထွက်မယ်')}
               </button>
               <button
                 type="button"
                 className="button ghost sm"
                 onClick={() => setSignOutReady(false)}
               >
-                မထွက်ပါ
+                {t('မထွက်ပါ')}
               </button>
             </div>
           )}
@@ -93,8 +94,9 @@ export function CloudConnection({
       ) : (
         <div className="cloud-guest-card">
           <p className="share-dialog-desc">
-            ကတ်များကို Cloud ပေါ် သိမ်းဆည်းရန်နှင့် အခြားစက်များမှ အချိန်မရွေး
-            ပြန်လည်ပြင်ဆင်နိုင်ရန် အကောင့်ဝင်ပါ (Sign In)။
+            {t(
+              'ကတ်များကို Cloud ပေါ် သိမ်းဆည်းရန်နှင့် အခြားစက်များမှ အချိန်မရွေး ပြန်လည်ပြင်ဆင်နိုင်ရန် အကောင့်ဝင်ပါ (Sign In)။',
+            )}
           </p>
           <button
             type="button"
@@ -108,15 +110,17 @@ export function CloudConnection({
 
       {identity.failed && (
         <p className="music-error" role="alert">
-          Cloud session ကို စစ်မရပါ။{' '}
+          {t('Cloud session ကို စစ်မရပါ။')}{' '}
           <button className="button secondary" onClick={identity.retry}>
-            ပြန်စစ်မယ်
+            {t('ပြန်စစ်မယ်')}
           </button>
         </p>
       )}
 
       {isPermanent && identity.user && (
-        <Suspense fallback={<p role="status">Cloud ကတ်များ ပြင်ဆင်နေပါတယ်…</p>}>
+        <Suspense
+          fallback={<p role="status">{t('Cloud ကတ်များ ပြင်ဆင်နေပါတယ်…')}</p>}
+        >
           <CloudDrafts
             key={identity.user.id}
             workspace={workspace}

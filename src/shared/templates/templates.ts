@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale.ts'
 import type { CardConfig, Occasion } from '../models/card'
 import { createCake } from '../models/cake.ts'
 import { createOpening } from '../models/opening.ts'
@@ -11,35 +12,47 @@ export const occasions: {
   name: string
   description: string
 }[] = [
-    {
-      id: 'birthday',
-      icon: '🎂',
-      name: 'Birthday Card',
-      description: 'သူ့ရဲ့နေ့လေးကို ပိုထူးခြားစေဖို့',
+  {
+    id: 'birthday',
+    icon: '🎂',
+    name: 'Birthday Card',
+    get description() {
+      return t('သူ့ရဲ့နေ့လေးကို ပိုထူးခြားစေဖို့')
     },
-    {
-      id: 'wedding-invitation',
-      icon: '💌',
-      name: 'Wedding Invitation',
-      description: 'အတူတူ စတင်မယ့် ဘဝခရီးအတွက်',
+  },
+  {
+    id: 'wedding-invitation',
+    icon: '💌',
+    name: 'Wedding Invitation',
+    get description() {
+      return t('အတူတူ စတင်မယ့် ဘဝခရီးအတွက်')
     },
-    {
-      id: 'wedding-wish',
-      icon: '💐',
-      name: 'Wedding Wish',
-      description: 'မောင်နှံနှစ်ဦးအတွက် ဆုမွန်ကောင်း',
+  },
+  {
+    id: 'wedding-wish',
+    icon: '💐',
+    name: 'Wedding Wish',
+    get description() {
+      return t('မောင်နှံနှစ်ဦးအတွက် ဆုမွန်ကောင်း')
     },
-    {
-      id: 'anniversary',
-      icon: '💖',
-      name: 'Anniversary Card',
-      description: 'အတူဖြတ်သန်းခဲ့တဲ့ အမှတ်တရများ',
+  },
+  {
+    id: 'anniversary',
+    icon: '💖',
+    name: 'Anniversary Card',
+    get description() {
+      return t('အတူဖြတ်သန်းခဲ့တဲ့ အမှတ်တရများ')
     },
-  ]
+  },
+]
 const titles: Record<Occasion, string> = {
   birthday: 'Happy Birthday! 🎂',
-  'wedding-invitation': 'ကျွန်တော်တို့ မင်္ဂလာပွဲကို ဖိတ်ခေါ်ပါတယ်',
-  'wedding-wish': 'ပျော်ရွှင်ချမ်းမြေ့တဲ့ ဘဝခရီးလေး ဖြစ်ပါစေ',
+  get 'wedding-invitation'() {
+    return t('ကျွန်တော်တို့ မင်္ဂလာပွဲကို ဖိတ်ခေါ်ပါတယ်')
+  },
+  get 'wedding-wish'() {
+    return t('ပျော်ရွှင်ချမ်းမြေ့တဲ့ ဘဝခရီးလေး ဖြစ်ပါစေ')
+  },
   anniversary: 'Happy Anniversary! 💖',
 }
 export function createCard(occasion: Occasion): CardConfig {

@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { useEffect, useState } from 'react'
 import {
   HardDrive,
@@ -54,7 +55,9 @@ export function StorageManager({ projects }: { projects: Project[] }) {
     try {
       const result = await cleanupUnreferencedMedia(projects)
       setCleanFeedback(
-        `အောင်မြင်ပါသည်! နေရာလွတ် ${formatBytes(result.totalFreedBytes)} ကို ပြန်လည်ရရှိခဲ့ပါသည်။`,
+        t('အောင်မြင်ပါသည်! နေရာလွတ် {0} ကို ပြန်လည်ရရှိခဲ့ပါသည်။', [
+          formatBytes(result.totalFreedBytes),
+        ]),
       )
       refresh()
     } finally {
@@ -74,14 +77,15 @@ export function StorageManager({ projects }: { projects: Project[] }) {
               borderColor: '#bee3f8',
             }}
           >
-            <HardDrive size={14} /> စက်တွင်း သိုလှောင်မှု
+            <HardDrive size={14} /> {t('စက်တွင်း သိုလှောင်မှု')}
           </span>
           <h3 className="storage-title">
-            Browser Storage နှင့် မီဒီယာ စီမံခန့်ခွဲမှု
+            {t('Browser Storage နှင့် မီဒီယာ စီမံခန့်ခွဲမှု')}
           </h3>
           <p className="storage-subtitle">
-            AhMatTaYa သည် ဓာတ်ပုံများနှင့် သီချင်းများကို သင့် browser ၏
-            IndexedDB ထဲတွင် လုံခြုံစွာ သိမ်းဆည်းပေးထားပါသည်။
+            {t(
+              'AhMatTaYa သည် ဓာတ်ပုံများနှင့် သီချင်းများကို သင့် browser ၏ IndexedDB ထဲတွင် လုံခြုံစွာ သိမ်းဆည်းပေးထားပါသည်။',
+            )}
           </p>
         </div>
         <button
@@ -89,16 +93,16 @@ export function StorageManager({ projects }: { projects: Project[] }) {
           className="button secondary"
           onClick={refresh}
           disabled={loading || cleaning}
-          title="အခြေအနေ ပြန်လည်စစ်ဆေးမည်"
+          title={t('အခြေအနေ ပြန်လည်စစ်ဆေးမည်')}
         >
           <RefreshCw size={15} className={loading ? 'spinning' : ''} />{' '}
-          ပြန်စစ်မည်
+          {t('ပြန်စစ်မည်')}
         </button>
       </div>
 
       {loading && !summary ? (
         <div className="storage-loading-state">
-          <p>သိုလှောင်မှု အချက်အလက်များကို တွက်ချက်နေပါသည်...</p>
+          <p>{t('သိုလှောင်မှု အချက်အလက်များကို တွက်ချက်နေပါသည်...')}</p>
         </div>
       ) : summary ? (
         <div className="storage-body">
@@ -106,12 +110,12 @@ export function StorageManager({ projects }: { projects: Project[] }) {
           <div className="storage-gauge-wrap">
             <div className="storage-gauge-labels">
               <span className="storage-gauge-text">
-                အသုံးပြုထားသော ပမာဏ —{' '}
+                {t('အသုံးပြုထားသော ပမာဏ —')}{' '}
                 <strong>{formatBytes(summary.usedBytes)}</strong>
               </span>
               <span className="storage-gauge-quota">
-                ရရှိနိုင်သည့် ပမာဏ — {formatBytes(summary.quotaBytes)} (
-                {summary.usagePercent}%)
+                {t('ရရှိနိုင်သည့် ပမာဏ —')}
+                {formatBytes(summary.quotaBytes)} ({summary.usagePercent}%)
               </span>
             </div>
             <div
@@ -143,9 +147,11 @@ export function StorageManager({ projects }: { projects: Project[] }) {
                 <ImageIcon size={20} />
               </div>
               <div>
-                <span className="storage-stat-label">နောက်ခံ ဓာတ်ပုံများ</span>
+                <span className="storage-stat-label">
+                  {t('နောက်ခံ ဓာတ်ပုံများ')}
+                </span>
                 <strong className="storage-stat-value">
-                  {summary.images.count} ပုံ (
+                  {summary.images.count} {t('ပုံ (')}
                   {formatBytes(summary.images.totalBytes)})
                 </strong>
               </div>
@@ -156,9 +162,11 @@ export function StorageManager({ projects }: { projects: Project[] }) {
                 <Music size={20} />
               </div>
               <div>
-                <span className="storage-stat-label">သီချင်းဖိုင်များ</span>
+                <span className="storage-stat-label">
+                  {t('သီချင်းဖိုင်များ')}
+                </span>
                 <strong className="storage-stat-value">
-                  {summary.audio.count} ပုဒ် (
+                  {summary.audio.count} {t('ပုဒ် (')}
                   {formatBytes(summary.audio.totalBytes)})
                 </strong>
               </div>
@@ -170,12 +178,12 @@ export function StorageManager({ projects }: { projects: Project[] }) {
               </div>
               <div>
                 <span className="storage-stat-label">
-                  သိမ်းဆည်းထားသော ကတ်များ
+                  {t('သိမ်းဆည်းထားသော ကတ်များ')}
                 </span>
                 <strong className="storage-stat-value">
-                  {summary.projects.activeCount} ခု{' '}
+                  {summary.projects.activeCount} {t('ခု')}{' '}
                   {summary.projects.trashedCount > 0
-                    ? `(${summary.projects.trashedCount} ခု အမှိုက်ပုံး)`
+                    ? t('({0} ခု အမှိုက်ပုံး)', [summary.projects.trashedCount])
                     : ''}
                 </strong>
               </div>
@@ -186,7 +194,7 @@ export function StorageManager({ projects }: { projects: Project[] }) {
           {cleanFeedback && (
             <div className="storage-alert-box success" role="status">
               <CheckCircle2 size={18} />
-              <span>{cleanFeedback}</span>
+              <span>{t(cleanFeedback ?? '')}</span>
             </div>
           )}
 
@@ -198,17 +206,16 @@ export function StorageManager({ projects }: { projects: Project[] }) {
                   <AlertTriangle size={20} className="alert-warn-icon" />
                   <div>
                     <h4 className="cleanup-alert-title">
-                      အသုံးမပြုတော့သော မီဒီယာဖိုင်{' '}
+                      {t('အသုံးမပြုတော့သော မီဒီယာဖိုင်')}{' '}
                       {summary.unreferenced.imageCount +
                         summary.unreferenced.audioCount}{' '}
-                      ခု တွေ့ရှိရပါသည် (
+                      {t('ခု တွေ့ရှိရပါသည် (')}
                       {formatBytes(summary.unreferenced.totalBytes)})
                     </h4>
                     <p className="cleanup-alert-desc">
-                      ကတ်များကို ပြင်ဆင်ဖျက်ပစ်စဉ် ကျန်ရှိနေခဲ့သော
-                      မလိုလားအပ်သည့် ဖိုင်များဖြစ်ပါသည်။ သန့်ရှင်းပေးခြင်းဖြင့်
-                      သင့် browser နေရာလွတ်ကို ချဲ့ထွင်နိုင်ပါသည်။
-                      (လက်ရှိကတ်များနှင့် အမှိုက်ပုံးထဲရှိ ကတ်များ မပျက်စီးပါ)
+                      {t(
+                        'ကတ်များကို ပြင်ဆင်ဖျက်ပစ်စဉ် ကျန်ရှိနေခဲ့သော မလိုလားအပ်သည့် ဖိုင်များဖြစ်ပါသည်။ သန့်ရှင်းပေးခြင်းဖြင့် သင့် browser နေရာလွတ်ကို ချဲ့ထွင်နိုင်ပါသည်။ (လက်ရှိကတ်များနှင့် အမှိုက်ပုံးထဲရှိ ကတ်များ မပျက်စီးပါ)',
+                      )}
                     </p>
                   </div>
                 </div>
@@ -222,15 +229,24 @@ export function StorageManager({ projects }: { projects: Project[] }) {
                   >
                     <Trash2 size={15} />{' '}
                     {cleaning
-                      ? 'သန့်ရှင်းနေပါသည်...'
-                      : `အသုံးမပြုတော့သည့် ဖိုင်များ သန့်ရှင်းမည် (${formatBytes(summary.unreferenced.totalBytes)})`}
+                      ? t('သန့်ရှင်းနေပါသည်...')
+                      : t('အသုံးမပြုတော့သည့် ဖိုင်များ သန့်ရှင်းမည် ({0})', [
+                          formatBytes(summary.unreferenced.totalBytes),
+                        ])}
                   </button>
                 </div>
 
                 <ConfirmDialog
                   isOpen={cleanupConfirmOpen}
-                  title="အသုံးမပြုတော့သော မီဒီယာဖိုင်များ ရှင်းလင်းမလား?"
-                  description={`အသုံးမပြုတော့သော မီဒီယာဖိုင် ${summary.unreferenced.imageCount + summary.unreferenced.audioCount} ခု (${formatBytes(summary.unreferenced.totalBytes)}) ကို သန့်ရှင်းပစ်ပါမည်။ (လက်ရှိကတ်များနှင့် အမှိုက်ပုံးထဲရှိ ကတ်များ၏ ဖိုင်များကို လုံးဝဖျက်မည်မဟုတ်ပါ)`}
+                  title={t('အသုံးမပြုတော့သော မီဒီယာဖိုင်များ ရှင်းလင်းမလား?')}
+                  description={t(
+                    'အသုံးမပြုတော့သော မီဒီယာဖိုင် {0} ခု ({1}) ကို သန့်ရှင်းပစ်ပါမည်။ (လက်ရှိကတ်များနှင့် အမှိုက်ပုံးထဲရှိ ကတ်များ၏ ဖိုင်များကို လုံးဝဖျက်မည်မဟုတ်ပါ)',
+                    [
+                      summary.unreferenced.imageCount +
+                        summary.unreferenced.audioCount,
+                      formatBytes(summary.unreferenced.totalBytes),
+                    ],
+                  )}
                   confirmText="Delete"
                   cancelText="Cancel"
                   variant="danger"
@@ -244,12 +260,12 @@ export function StorageManager({ projects }: { projects: Project[] }) {
                 <CheckCircle2 size={24} className="optimal-check-icon" />
                 <div>
                   <h4 className="optimal-title">
-                    သိုလှောင်မှု အခြေအနေ ကောင်းမွန်နေပါသည်
+                    {t('သိုလှောင်မှု အခြေအနေ ကောင်းမွန်နေပါသည်')}
                   </h4>
                   <p className="optimal-desc">
-                    အသုံးမပြုတော့သည့် မလိုအပ်သော မီဒီယာဖိုင်များ မရှိပါ။
-                    ဖိုင်များအားလုံး ကတ်များနှင့် စနစ်တကျ ချိတ်ဆက်အသုံးပြုနေဆဲ
-                    ဖြစ်ပါသည်။
+                    {t(
+                      'အသုံးမပြုတော့သည့် မလိုအပ်သော မီဒီယာဖိုင်များ မရှိပါ။ ဖိုင်များအားလုံး ကတ်များနှင့် စနစ်တကျ ချိတ်ဆက်အသုံးပြုနေဆဲ ဖြစ်ပါသည်။',
+                    )}
                   </p>
                 </div>
               </div>

@@ -1,11 +1,6 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { useEffect, useMemo, useRef } from 'react'
-import {
-  ChevronLeft,
-  ChevronRight,
-  Maximize2,
-  Sparkles,
-  X,
-} from 'lucide-react'
+import { ChevronLeft, ChevronRight, Maximize2, Sparkles, X } from 'lucide-react'
 import type {
   CardConfig,
   ElementFrame,
@@ -96,10 +91,12 @@ export function CanvasWorkspace({
         type="button"
         className="button secondary canvas-expand"
         onClick={() => dialog.current?.showModal()}
-        title="Canvas အပြည့်ဖြင့် ပုံများနှင့် စာသားများကို လွတ်လပ်စွာ နေရာချရန်"
+        title={t(
+          'Canvas အပြည့်ဖြင့် ပုံများနှင့် စာသားများကို လွတ်လပ်စွာ နေရာချရန်',
+        )}
       >
         <Maximize2 size={14} style={{ marginRight: 6 }} />
-        Canvas အပြည့် ပြင်မယ် ↗
+        {t('Canvas အပြည့် ပြင်မယ် ↗')}
       </button>
 
       <dialog
@@ -115,17 +112,17 @@ export function CanvasWorkspace({
           <div className="canvas-workspace-bar-left">
             <h2 id="canvas-workspace-title">
               <Sparkles size={16} />
-              Canvas အပြည့် အလှဆင်ခြင်း
+              {t('Canvas အပြည့် အလှဆင်ခြင်း')}
             </h2>
             <span className="canvas-workspace-page-badge">
               {isCover
-                ? '📇 ကတ်အဖုံး (Cover)'
-                : `📄 စာမျက်နှာ (${currentPageIndex})`}
+                ? t('📇 ကတ်အဖုံး (Cover)')
+                : t('📄 စာမျက်နှာ ({0})', [currentPageIndex])}
             </span>
           </div>
 
           <div className="canvas-workspace-hint">
-            💡 ဆွဲရွှေ့ရန်၊ အရွယ်ပြောင်းရန် ↘၊ စောင်းရန် ↻ ကို အသုံးပြုပါ
+            {t('💡 ဆွဲရွှေ့ရန်၊ အရွယ်ပြောင်းရန် ↘၊ စောင်းရန် ↻ ကို အသုံးပြုပါ')}
           </div>
 
           <button
@@ -134,7 +131,7 @@ export function CanvasWorkspace({
             onClick={handleClose}
           >
             <X size={15} />
-            ပြီးပြီ · ပိတ်မယ်
+            {t('ပြီးပြီ · ပိတ်မယ်')}
             <span className="canvas-workspace-esc-badge">Esc</span>
           </button>
         </div>
@@ -146,8 +143,8 @@ export function CanvasWorkspace({
               className="canvas-workspace-nav-btn prev"
               onClick={handlePrev}
               disabled={isFirst}
-              title="ယခင် စာမျက်နှာ (←)"
-              aria-label="ယခင် စာမျက်နှာ"
+              title={t('ယခင် စာမျက်နှာ (←)')}
+              aria-label={t('ယခင် စာမျက်နှာ')}
             >
               <ChevronLeft size={24} />
             </button>
@@ -173,8 +170,8 @@ export function CanvasWorkspace({
               className="canvas-workspace-nav-btn next"
               onClick={handleNext}
               disabled={isLast}
-              title="နောက် စာမျက်နှာ (→)"
-              aria-label="နောက် စာမျက်နှာ"
+              title={t('နောက် စာမျက်နှာ (→)')}
+              aria-label={t('နောက် စာမျက်နှာ')}
             >
               <ChevronRight size={24} />
             </button>
@@ -194,7 +191,7 @@ export function CanvasWorkspace({
                   onSelectElement?.(null)
                 }}
               >
-                {pId === 'cover' ? '📇 အဖုံး' : `📄 ${idx}`}
+                {pId === 'cover' ? t('📇 အဖုံး') : `📄 ${idx}`}
               </button>
             ))}
           </div>
@@ -203,4 +200,3 @@ export function CanvasWorkspace({
     </>
   )
 }
-

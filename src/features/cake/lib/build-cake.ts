@@ -130,4 +130,3 @@ export function buildCake(recipe: CakeRecipe): THREE.Group {
   group.updateMatrixWorld(true)
   return group
 }
-

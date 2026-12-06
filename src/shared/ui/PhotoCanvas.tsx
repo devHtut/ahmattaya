@@ -1,3 +1,4 @@
+import { t } from '../i18n/locale.ts'
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import type { CardPhoto, PhotoFrame } from '../models/card'
 import {
@@ -158,7 +159,9 @@ export function PhotoCanvas({
             tabIndex={editable ? 0 : undefined}
             role={editable ? 'group' : undefined}
             aria-label={
-              editable ? `ပုံ ${index + 1} — ဆွဲရွှေ့နိုင်ပါတယ်` : undefined
+              editable
+                ? t('ပုံ {0} — ဆွဲရွှေ့နိုင်ပါတယ်', [index + 1])
+                : undefined
             }
             onFocus={() => onSelect?.(photo.id)}
             onPointerDown={(e) => start(e, photo, 'move')}
@@ -196,7 +199,7 @@ export function PhotoCanvas({
           >
             <img
               src={photo.src}
-              alt={photo.caption || `အမှတ်တရ ဓာတ်ပုံ ${index + 1}`}
+              alt={photo.caption || t('အမှတ်တရ ဓာတ်ပုံ {0}', [index + 1])}
               draggable={false}
             />
             {photo.caption && (
@@ -206,7 +209,7 @@ export function PhotoCanvas({
               <>
                 <button
                   className="canvas-handle rotate-handle"
-                  aria-label={`ပုံ ${index + 1} လှည့်မယ်`}
+                  aria-label={t('ပုံ {0} လှည့်မယ်', [index + 1])}
                   onPointerDown={(e) => start(e, photo, 'rotate')}
                   onPointerMove={move}
                   onPointerUp={finish}
@@ -231,7 +234,7 @@ export function PhotoCanvas({
                 </button>
                 <button
                   className="canvas-handle resize-handle"
-                  aria-label={`ပုံ ${index + 1} အရွယ်ပြောင်းမယ်`}
+                  aria-label={t('ပုံ {0} အရွယ်ပြောင်းမယ်', [index + 1])}
                   onPointerDown={(e) => start(e, photo, 'resize')}
                   onPointerMove={move}
                   onPointerUp={finish}

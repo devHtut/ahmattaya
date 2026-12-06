@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/locale.ts'
 import { flavorColors, type CakeRecipe } from '../../../shared/models/cake'
 
 export function CakeIllustration({
@@ -12,7 +13,7 @@ export function CakeIllustration({
       className="cake-illustration"
       viewBox="0 0 360 300"
       role="img"
-      aria-label={`${recipe.flavor} cake ${recipe.tiers} ထပ် 2D နမူနာ`}
+      aria-label={t('{0} cake {1} ထပ် 2D နမူနာ', [recipe.flavor, recipe.tiers])}
     >
       <ellipse cx="180" cy="263" rx="127" ry="18" fill="#e6dce5" />
       <rect x="167" y="253" width="26" height="25" rx="6" fill="#ded3dc" />
