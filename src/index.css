@@ -3590,6 +3590,54 @@ legend {
   color: var(--paper-soft);
   border-color: var(--ink);
 }
+.cake-detail-tools {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cake-detail-stack,
+.cake-detail-stack > label {
+  display: grid;
+  min-width: 0;
+  gap: 0.5rem;
+}
+
+.cake-detail-stack {
+  gap: 0.85rem;
+}
+
+.cake-detail-stack .cake-detail-color {
+  grid-template-columns: minmax(0, 1fr) 36px auto;
+  align-items: center;
+}
+
+.cake-detail-color > span:first-child {
+  grid-column: auto;
+}
+
+.cake-detail-stack input[type='range'],
+.cake-detail-stack select,
+.cake-detail-stack textarea {
+  width: 100%;
+  min-width: 0;
+}
+
+.cake-detail-range > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cake-detail-range output {
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.cake-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .cake-top-pad {
   width: 100%;
   padding: 12px;
@@ -6240,7 +6288,7 @@ footer {
 }
 
 /* --------------------------------------------------------------------------
-   WebAR (Augmented Reality) Styles
+   WebAR styles
    -------------------------------------------------------------------------- */
 
 .cake-ar-action {
@@ -6304,24 +6352,12 @@ footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
-}
-
-.webar-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  background: linear-gradient(135deg, #faf5ff 0%, #ede9fe 100%);
-  color: #6b21a8;
-  border: 1px solid #d8b4fe;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .webar-modal-title {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 18px;
   font-weight: 800;
   color: var(--text, #1a202c);

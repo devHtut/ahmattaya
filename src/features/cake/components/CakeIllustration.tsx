@@ -1,5 +1,15 @@
+import { useId } from 'react'
 import { t } from '../../../shared/i18n/locale.ts'
 import { flavorColors, type CakeRecipe } from '../../../shared/models/cake'
+
+import { getTierDecoration } from '../lib/decoration-layout'
+import { tierRadii } from '../lib/surface'
+import {
+  CakeBorderIllustration,
+  CakeFrostingIllustration,
+  CakeToppingIllustration,
+  CakeTopperIllustration,
+} from './CakeDetailIllustration'
 
 export function CakeIllustration({
   recipe,
@@ -8,6 +18,7 @@ export function CakeIllustration({
   recipe: CakeRecipe
   extinguishedCandleIds?: string[]
 }) {
+  const id = useId()
   return (
     <svg
       className="cake-illustration"
@@ -21,6 +32,8 @@ export function CakeIllustration({
       {Array.from({ length: recipe.tiers }, (_, index) => {
         const width = [236, 176, 116][index],
           y = 202 - index * 58
+        const tier = (index + 1) as CakeRecipe['tiers']
+        const { border, frosting } = getTierDecoration(recipe, tier)
         return (
           <g key={index}>
             <rect
@@ -51,14 +64,43 @@ export function CakeIllustration({
               strokeWidth="4"
               fill="none"
             />
-            {recipe.decoration !== 'plain' &&
-              Array.from({ length: 9 }, (_, i) => (
+            {frosting && (
+              <CakeFrostingIllustration
+                frosting={frosting}
+                width={width}
+                y={y}
+                id={`cake-frosting-${id}-${tier}`}
+                cream={recipe.creamColor}
+              />
+            )}
+            {border && (
+              <CakeBorderIllustration
+                border={border}
+                width={width}
+                y={y}
+                radius={tierRadii[index]}
+              />
+            )}
+            {recipe.decoration === 'berries' &&
+              tier === recipe.tiers &&
+              Array.from({ length: 7 }, (_, i) => (
                 <circle
                   key={i}
-                  cx={180 - width / 2 + 12 + (i * (width - 24)) / 8}
-                  cy={y + 3 + Math.sin((i / 8) * Math.PI) * 9}
-                  r={recipe.decoration === 'berries' ? 5 : 3}
+                  cx={180 + Math.sin((i * Math.PI * 2) / 7) * width * 0.32}
+                  cy={y + Math.cos((i * Math.PI * 2) / 7) * 10}
+                  r="5"
                   fill={recipe.accentColor}
+                />
+              ))}
+            {recipe.toppings
+              ?.filter((item) => item.tier === tier)
+              .map((topping) => (
+                <CakeToppingIllustration
+                  key={topping.id}
+                  topping={topping}
+                  tiers={recipe.tiers}
+                  width={width}
+                  y={y}
                 />
               ))}
           </g>
@@ -93,6 +135,7 @@ export function CakeIllustration({
           />
         )
       })}
+      <CakeTopperIllustration recipe={recipe} />
       {recipe.candles.map((candle) => {
         const isExtinguished = extinguishedCandleIds.includes(candle.id)
         const radius = [118, 88, 58][recipe.tiers - 1]

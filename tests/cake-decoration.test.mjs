@@ -150,3 +150,117 @@ test('starter recipes have independent decoration arrays', () => {
   assert.deepEqual(second.strokes, [])
   assert.deepEqual(second.candles, [])
 })
+
+test('advanced decorations round-trip while legacy berries and hidden tiers are preserved', () => {
+  const card = createCard('birthday')
+  const legacy = { ...card.cake, decoration: 'berries' }
+  assert.deepEqual(cakeSchema.parse(legacy), legacy)
+  card.cake = {
+    ...legacy,
+    tiers: 2,
+    tierDetails: [
+      {
+        tier: 1,
+        border: { style: 'shell', color: '#fff3ea', size: 1.15, spacing: 0.9 },
+        frosting: { style: 'ombre', color: '#c36382' },
+      },
+      {
+        tier: 3,
+        border: null,
+        frosting: { style: 'ribbon', color: '#b67650' },
+      },
+    ],
+    toppings: [
+      {
+        id: 'flower',
+        tier: 1,
+        style: 'flower',
+        color: '#d37da2',
+        angle: 40,
+        rotation: 90,
+        size: 1,
+        distance: 0.6,
+      },
+      {
+        id: 'hidden',
+        tier: 3,
+        style: 'bow',
+        color: '#a97683',
+        angle: 150,
+        rotation: 0,
+        size: 1,
+        distance: 0.5,
+      },
+    ],
+    topper: {
+      text: 'မွေးနေ့မင်္ဂလာပါ',
+      color: '#412035',
+      plaque: '#fff4dc',
+      size: 1.1,
+      position: { x: 0, z: -0.3 },
+    },
+  }
+  let stored = ''
+  const storage = {
+    setItem: (_, value) => {
+      stored = value
+    },
+    getItem: () => stored,
+  }
+  assert.equal(saveDraft(storage, card), true)
+  const restored = loadDraft(storage)
+  assert.equal(restored.status, 'restored')
+  assert.deepEqual(restored.card.cake, card.cake)
+  assert.equal(
+    cakeSchema.safeParse({
+      ...card.cake,
+      tierDetails: [card.cake.tierDetails[0], card.cake.tierDetails[0]],
+    }).success,
+    false,
+  )
+  assert.equal(
+    cakeSchema.safeParse({
+      ...card.cake,
+      toppings: [{ ...card.cake.toppings[0], distance: 1.1 }],
+    }).success,
+    false,
+  )
+
+  const cake = buildCake(restored.card.cake)
+  assert.ok(cake.getObjectByName('border:1'))
+  assert.ok(cake.getObjectByName('frosting:1'))
+  const flower = cake.getObjectByName('topping:flower')
+  assert.ok(flower)
+  assert.ok(Math.hypot(flower.position.x, flower.position.z) > 0.94)
+  assert.equal(flower.position.y, 0.67)
+  assert.ok(cake.getObjectByName('cake-message-topper'))
+  assert.equal(cake.getObjectByName('topping:hidden'), undefined)
+  assert.equal(cake.getObjectByName('frosting:3'), undefined)
+  disposeCake(cake)
+
+  const expanded = buildCake({ ...restored.card.cake, tiers: 3 })
+  assert.ok(expanded.getObjectByName('topping:hidden'))
+  assert.ok(expanded.getObjectByName('frosting:3'))
+  disposeCake(expanded)
+})
+
+test('basic presets are distinct and explicitly disabled tier styles override them', () => {
+  for (const [decoration, object] of [
+    ['floral', 'border:1'],
+    ['chocolate', 'frosting:2'],
+    ['ribbon', 'frosting:1'],
+  ]) {
+    const recipe = { ...createCake(), decoration }
+    assert.equal(cakeSchema.safeParse(recipe).success, true)
+    const cake = buildCake(recipe)
+    assert.ok(cake.getObjectByName(object), decoration)
+    disposeCake(cake)
+    const [kind, tier] = object.split(':')
+    const custom = buildCake({
+      ...recipe,
+      tierDetails: [{ tier: Number(tier), [kind]: null }],
+    })
+    assert.equal(custom.getObjectByName(object), undefined, decoration)
+    disposeCake(custom)
+  }
+})

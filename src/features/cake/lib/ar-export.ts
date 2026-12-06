@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { CakeRecipe } from '../../../shared/models/cake.ts'
 import { buildCake, disposeCake } from './build-cake.ts'
+import { loadCakeTopperFont } from './build-topper.ts'
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js'
 import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js'
 
@@ -47,6 +48,7 @@ export function buildCakeForAR(recipe: CakeRecipe): THREE.Group {
  * Exports the 3D Cake into Apple's USDZ format for iOS AR Quick Look.
  */
 export async function exportCakeToUSDZ(recipe: CakeRecipe): Promise<Blob> {
+  await loadCakeTopperFont(recipe.topper?.text)
   const group = buildCakeForAR(recipe)
   try {
     const exporter = new USDZExporter()
@@ -61,6 +63,7 @@ export async function exportCakeToUSDZ(recipe: CakeRecipe): Promise<Blob> {
  * Exports the 3D Cake into standard binary GLTF (.glb) for Android Scene Viewer and 3D web engines.
  */
 export async function exportCakeToGLB(recipe: CakeRecipe): Promise<Blob> {
+  await loadCakeTopperFont(recipe.topper?.text)
   const group = buildCakeForAR(recipe)
   try {
     const exporter = new GLTFExporter()

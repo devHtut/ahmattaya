@@ -1,21 +1,33 @@
 import * as THREE from 'three'
-import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {
+  buildBorder,
+  buildFrosting,
+  buildTopping,
+} from './build-detail-meshes.ts'
+import { buildTopper } from './build-topper.ts'
+import { getTierDecoration } from './decoration-layout.ts'
+import { tierRadii } from './surface.ts'
 import { buildCreamStroke, buildCandle } from './build-decorations.ts'
 import { flavorColors, type CakeRecipe } from '../../../shared/models/cake.ts'
 
 export function disposeCake(group: THREE.Object3D) {
   const geometries = new Set<THREE.BufferGeometry>()
   const materials = new Set<THREE.Material>()
+  const textures = new Set<THREE.Texture>()
   group.traverse((object) => {
     if (object instanceof THREE.Mesh) {
       geometries.add(object.geometry)
       for (const material of Array.isArray(object.material)
         ? object.material
-        : [object.material])
+        : [object.material]) {
         materials.add(material)
+        if (material instanceof THREE.MeshStandardMaterial && material.map)
+          textures.add(material.map)
+      }
     }
   })
   geometries.forEach((item) => item.dispose())
+  textures.forEach((item) => item.dispose())
   materials.forEach((item) => item.dispose())
 }
 export function buildCake(recipe: CakeRecipe): THREE.Group {
@@ -46,12 +58,11 @@ export function buildCake(recipe: CakeRecipe): THREE.Group {
   )
   foot.position.y = -0.45
   group.add(foot)
-  const beadGeometry =
-    recipe.decoration === 'pearls'
-      ? new THREE.SphereGeometry(0.065, 10, 8)
-      : null
-  for (let tier = 0; tier < recipe.tiers; tier++) {
-    const radius = [1.28, 0.94, 0.62][tier]
+  for (const [tier, radius] of tierRadii.slice(0, recipe.tiers).entries()) {
+    const { border, frosting } = getTierDecoration(
+      recipe,
+      (tier + 1) as CakeRecipe['tiers'],
+    )
     const bottom = tier * 0.67
     const body = new THREE.Mesh(
       new THREE.CylinderGeometry(radius, radius, 0.59, 64),
@@ -81,35 +92,20 @@ export function buildCake(recipe: CakeRecipe): THREE.Group {
     const trim = new THREE.Mesh(trimGeometry, accent)
     trim.position.y = bottom + 0.03
     group.add(trim)
-    if (beadGeometry) {
-      const count = Math.round(radius * 34)
-      const beadGeometries: THREE.BufferGeometry[] = []
-      for (let i = 0; i < count; i++) {
-        const angle = (i / count) * Math.PI * 2
-        const single = beadGeometry.clone()
-        single.translate(
-          Math.cos(angle) * radius,
-          bottom + 0.66,
-          Math.sin(angle) * radius,
-        )
-        beadGeometries.push(single)
-      }
-      const mergedBeads = BufferGeometryUtils.mergeGeometries(beadGeometries)
-      beadGeometries.forEach((g) => g.dispose())
-      if (mergedBeads) {
-        const beads = new THREE.Mesh(mergedBeads, accent)
-        beads.name = `beads-${tier + 1}`
-        beads.castShadow = true
-        group.add(beads)
-      }
+    if (border) {
+      const piping = buildBorder(border, radius, bottom + 0.67)
+      piping.name = `border:${tier + 1}`
+      group.add(piping)
     }
-  }
-  if (beadGeometry) {
-    beadGeometry.dispose()
+    if (frosting) {
+      const finish = buildFrosting(frosting, radius, bottom, recipe.creamColor)
+      finish.name = `frosting:${tier + 1}`
+      group.add(finish)
+    }
   }
   if (recipe.decoration === 'berries') {
     const top = recipe.tiers * 0.67
-    const radius = [1.28, 0.94, 0.62][recipe.tiers - 1]
+    const radius = tierRadii[recipe.tiers - 1]
     const geometry = new THREE.SphereGeometry(0.11, 16, 12)
     for (let i = 0; i < 7; i++) {
       const berry = new THREE.Mesh(geometry, accent)
@@ -127,6 +123,12 @@ export function buildCake(recipe: CakeRecipe): THREE.Group {
   for (const stroke of recipe.strokes)
     group.add(buildCreamStroke(stroke, recipe))
   for (const candle of recipe.candles) group.add(buildCandle(candle, recipe))
+  for (const topping of recipe.toppings ?? []) {
+    if (topping.tier <= recipe.tiers)
+      group.add(buildTopping(topping, recipe.tiers))
+  }
+  if (recipe.topper?.text.trim())
+    group.add(buildTopper(recipe.topper, recipe.tiers))
   group.updateMatrixWorld(true)
   return group
 }

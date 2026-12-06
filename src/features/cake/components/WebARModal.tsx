@@ -109,7 +109,9 @@ export function WebARModal({
     >
       <div className="webar-modal-window" onClick={(e) => e.stopPropagation()}>
         <div className="webar-modal-header">
-          <div className="webar-badge">WebAR (Augmented Reality)</div>
+          <h3 id="webar-title" className="webar-modal-title">
+            View in your space
+          </h3>
           <button
             type="button"
             className="icon-button"
@@ -120,9 +122,6 @@ export function WebARModal({
           </button>
         </div>
 
-        <h3 id="webar-title" className="webar-modal-title">
-          View in your space
-        </h3>
         <p className="webar-modal-desc">
           {t(
             'ဒီကိတ်မုန့် 3D model လေးကို အခန်း၊ စားပွဲ ပေါ်တွင် ကင်မရာဖွင့်၍ ချထားကြည့်ရှုနိုင်ပါသည်။',

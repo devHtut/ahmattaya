@@ -1,5 +1,6 @@
+import { loadCakeTopperFont } from '../lib/build-topper'
 import { t } from '../../../shared/i18n/locale.ts'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import {
@@ -348,6 +349,22 @@ export default function CakeScene({
       runtime.current = null
     }
   }, [onFailure])
+  const [fontRevision, setFontRevision] = useState(0)
+  const topperText = recipe.topper?.text
+  useEffect(() => {
+    if (
+      !topperText?.trim() ||
+      document.fonts?.check('700 51px Padauk', topperText)
+    )
+      return
+    let active = true
+    void loadCakeTopperFont(topperText).then(() => {
+      if (active) setFontRevision((revision) => revision + 1)
+    })
+    return () => {
+      active = false
+    }
+  }, [topperText])
   useEffect(() => {
     const state = runtime.current
     if (!state) return
@@ -383,7 +400,7 @@ export default function CakeScene({
     state.cake = next
     state.scene.add(next)
     state.render()
-  }, [recipe, selectedId, extinguishedCandleIds])
+  }, [recipe, selectedId, extinguishedCandleIds, fontRevision])
   useEffect(() => {
     const state = runtime.current
     if (!state) return

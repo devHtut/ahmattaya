@@ -19,7 +19,7 @@ export const cakePresets: {
     id: 'chocolate-joy',
     name: 'Chocolate Joy',
     get description() {
-      return t('Chocolate တစ်ထပ်နဲ့ berry အလှဆင်')
+      return t('Chocolate တစ်ထပ်နဲ့ ချောကလက်အစက်ချ')
     },
     recipe: {
       strokes: [],
@@ -29,7 +29,7 @@ export const cakePresets: {
       tiers: 1,
       creamColor: '#694131',
       accentColor: '#be3455',
-      decoration: 'berries',
+      decoration: 'chocolate',
     },
   },
   {

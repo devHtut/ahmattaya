@@ -5,6 +5,7 @@ import { cakeFlavors, type CakeRecipe } from '../../../shared/models/cake'
 import { cakeFromPreset, cakePresets } from '../lib/presets'
 import type { CakeEditorSession } from '../lib/useCakeEditor'
 import { CakeDecorationFields } from './CakeDecorationFields'
+import { CakeDetailFields } from './CakeDetailFields'
 import { CakeIllustration } from './CakeIllustration'
 import { WebARModal } from './WebARModal'
 
@@ -175,10 +176,18 @@ export function CakeFields({
               >
                 <option value="plain">{t('အလွတ်')}</option>
                 <option value="pearls">{t('Cream ပုလဲလေးတွေ')}</option>
-                <option value="berries">{t('Berry လေးတွေ')}</option>
+                <option value="floral">{t('နှင်းဆီခရင်မ်တန်း')}</option>
+                <option value="chocolate">{t('ချောကလက်အစက်ချ')}</option>
+                <option value="ribbon">{t('ဖဲကြိုးပတ်')}</option>
+                {card.cake.decoration === 'berries' && (
+                  <option value="berries">
+                    {t('Berry အလှဆင် (သိမ်းထားသည့်ပုံစံ)')}
+                  </option>
+                )}
               </select>
             </label>
           </div>
+          <CakeDetailFields recipe={card.cake} change={update} />
           <CakeDecorationFields recipe={card.cake} editor={editor} />
           <div className="cake-ar-section" style={{ marginTop: '12px' }}>
             <button

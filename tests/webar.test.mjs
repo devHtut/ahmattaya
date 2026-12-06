@@ -70,3 +70,52 @@ test('multi-tier cakes with decorations export cleanly to both formats without l
   assert.ok(usdz.size > 2000)
   assert.ok(glb.size > 2000)
 })
+
+test('advanced tier finishes, borders and toppings survive both AR export paths', async () => {
+  const recipe = {
+    ...createCard('birthday').cake,
+    tiers: 3,
+    tierDetails: ['drip', 'ribbed', 'ribbon'].map((style, i) => ({
+      tier: i + 1,
+      border: {
+        style: ['rosette', 'pearl', 'shell'][i],
+        color: '#eab495',
+        size: 1,
+        spacing: 1.5,
+      },
+      frosting: { style, color: '#ab6256' },
+    })),
+    toppings: ['strawberry', 'flower', 'bow', 'chocolate'].map((style, i) => ({
+      id: style,
+      tier: (i % 3) + 1,
+      style,
+      color: '#dd6582',
+      angle: 40 * i,
+      distance: 0.7,
+      rotation: 30 * i,
+      size: 1,
+    })),
+  }
+  const usdz = await exportCakeToUSDZ(recipe)
+  const glb = await exportCakeToGLB(recipe)
+  const buffer = await glb.arrayBuffer()
+  const view = new DataView(buffer)
+  const json = JSON.parse(
+    new TextDecoder().decode(
+      new Uint8Array(buffer, 20, view.getUint32(12, true)),
+    ),
+  )
+  for (const name of [
+    'border:1',
+    'frosting:2',
+    'frosting:3',
+    'topping:strawberry',
+    'topping:chocolate',
+  ])
+    assert.ok(
+      json.nodes.some((node) => node.name === name),
+      name,
+    )
+  assert.equal(usdz.type, 'model/vnd.usdz+zip')
+  assert.ok(usdz.size > 2000)
+})
